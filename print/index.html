@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>超かぐや英単語 印刷</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Shippori+Mincho:wght@400;700&family=Zen+Kaku+Gothic+New:wght@400;500;700&display=swap">
+<style>
+:root{--redsheet:#ff4b1f}
+*{box-sizing:border-box}
+body{margin:0;background:#fff;color:#000;font-family:"Zen Kaku Gothic New","Hiragino Sans","Yu Gothic","Noto Sans CJK JP",sans-serif;font-size:9.2pt;line-height:1.3}
+.bar{padding:10px 16px;border-bottom:1px solid #ccc;background:#f5f3ee;font-size:14px;line-height:1.6}
+.bar button{font:inherit;font-weight:700;padding:.5rem 1.2rem;min-height:44px;border:1px solid #333;border-radius:6px;background:#222;color:#fff;cursor:pointer;margin-right:12px}
+.bar span{display:inline-block;vertical-align:middle}
+.doc{padding:8px 16px}
+.ptitle{font-size:10.5pt;margin:0 0 1.5mm;font-weight:700}
+.ptable{width:100%;border-collapse:collapse;table-layout:fixed;font-size:9.2pt;line-height:1.3;margin:0;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.ptable th{border:1px solid #000;background:#fff;color:#000;padding:.6mm 1.2mm;text-align:left;font-size:8.5pt;font-weight:700}
+.ptable td{border:1px solid #000;color:#000;background:#fff;padding:.55mm 1.2mm;vertical-align:top;overflow-wrap:anywhere}
+.ptable td.c-no{text-align:right}
+.ptable td.c-w{font-weight:700;font-size:10pt;font-family:"Shippori Mincho","Hiragino Mincho ProN","Yu Mincho",serif}
+.ptable td.c-ex b{font-weight:800}
+.ptable td.c-ex .j{display:block;font-size:7.5pt;margin-top:.2mm;color:var(--redsheet)}
+.ptable .pos{display:inline-block;font-size:6.8pt;border:1px solid #000;border-radius:2px;padding:0 1px;margin-right:1mm;vertical-align:.1em;font-weight:500}
+.ptable td.c-ja,.ptable td.c-ja .pos{color:var(--redsheet)}
+.ptable td.c-ja .pos{border-color:var(--redsheet)}
+.ptable td.c-ja .sub{display:block;font-size:7pt;line-height:1.25;margin-top:.25mm}
+.ptable td.c-ja .sub .en{color:#000}
+.ptable thead{display:table-header-group}
+.ptable tr,.ptable td,.ptable th{break-inside:avoid;page-break-inside:avoid}
+.ptable.pg-10{font-size:10.5pt}.pg-10 td{padding:1.4mm 1.8mm;height:19mm}.pg-10 td.c-w{font-size:11.5pt}.pg-10 .c-ex .j{font-size:8pt}.pg-10 .c-ja .sub{font-size:7.5pt}.pg-10 .pos{font-size:7.5pt}
+.ptable.pg-15{font-size:9.8pt}.pg-15 td{padding:1.1mm 1.5mm;height:14.5mm}.pg-15 td.c-w{font-size:10.8pt}.pg-15 .c-ex .j{font-size:8pt}.pg-15 .c-ja .sub{font-size:7.5pt}.pg-15 .pos{font-size:7pt}
+.ptable.pg-20 td{padding:.9mm 1.3mm;height:11.5mm}
+.chunk{break-after:page;page-break-after:always}
+.chunk:last-child{break-after:auto;page-break-after:auto}
+.err{padding:16px;color:#a00}
+@media print{
+  @page{size:A4 portrait;margin:8mm}
+  .bar{display:none}
+  .doc{padding:0}
+}
+</style>
+</head>
+<body>
+<div class="bar" id="bar"><button type="button" id="pbtn">印刷する</button><span>Chrome の印刷画面で「両面印刷」と「カラー」を選んでください（この画面はあとで再表示にも使えます）。</span></div>
+<div class="doc" id="doc"><p>読み込み中…</p></div>
+<script>
+(function(){
+'use strict';
+var SHEETS={shu:'#ff4b1f',red:'#ff1a1a',ora:'#ff7a00',lt:'#ff9a3c'};
+function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+function colorSub(t){return esc(t).replace(/([A-Za-zÀ-ʯ][A-Za-z0-9À-ʯ'’\-]*(?:[ ][A-Za-zÀ-ʯ][A-Za-z0-9À-ʯ'’\-]*)*)|([^A-Za-zÀ-ʯ]+)/g,function(m,en){return en?'<span class="en">'+m+'</span>':m})}
+function clozeToken(e){
+  var w=e.word.toLowerCase(), re=/[A-Za-z][A-Za-z'\-]*/g, m, best=null, bc=0;
+  while((m=re.exec(e.ex_en))){
+    var t=m[0].toLowerCase(), n=0; while(n<t.length&&n<w.length&&t[n]===w[n]) n++;
+    var ok=(n===w.length)||(n>=Math.max(3,w.length-2));
+    if(ok&&n>bc){bc=n;best={s:m.index,e:m.index+m[0].length}}
+  }
+  return best;
+}
+function hiEx(e){var k=clozeToken(e), s=e.ex_en; if(!k) return esc(s); return esc(s.slice(0,k.s))+'<b>'+esc(s.slice(k.s,k.e))+'</b>'+esc(s.slice(k.e))}
+/* ハッシュ: n=番号,番号…&lay=rtl|ltr&bj=1&be=1&exja=1&fam=1&exam=1&sheet=shu|red|ora|lt&pp=auto|10|15|20 */
+function parse(){
+  var o={}, h=location.hash.replace(/^#/,'');
+  h.split('&').forEach(function(p){var i=p.indexOf('='); if(i>0) o[p.slice(0,i)]=decodeURIComponent(p.slice(i+1))});
+  return o;
+}
+function build(W,o){
+  var BY={}; W.forEach(function(e){BY[e.no]=e});
+  var nos=(o.n||'').split(',').map(Number).filter(function(n){return BY[n]});
+  if(!nos.length) return null;
+  var lay=o.lay==='ltr'?'ltr':'rtl', cols=lay==='rtl'?['no','ex','ja','w']:['no','w','ja','ex'];
+  var NAME={no:'番号',w:'英単語',ja:'意味',ex:'例文'}, WID={no:'7%',w:'20%',ja:'25%',ex:'48%'};
+  var pp=['10','15','20'].indexOf(o.pp)>=0?+o.pp:0;
+  document.documentElement.style.setProperty('--redsheet',SHEETS[o.sheet]||SHEETS.shu);
+  function table(from,to){
+    var h='<table class="ptable'+(pp?' pg-'+pp:'')+'"><colgroup>'+cols.map(function(c){return '<col style="width:'+WID[c]+'">'}).join('')+'</colgroup><thead><tr>'+cols.map(function(c){return '<th scope="col">'+NAME[c]+'</th>'}).join('')+'</tr></thead><tbody>';
+    for(var i=from;i<to;i++){
+      var e=BY[nos[i]], cell={
+        no:'<td class="c-no">'+(i+1)+'</td>',
+        w:'<td class="c-w">'+(o.be==='1'?'':esc(e.word))+'</td>',
+        ja:'<td class="c-ja">'+(o.bj==='1'?'':'<span class="pos">'+esc(e.pos)+'</span>'+esc(e.ja)+(o.fam==='1'&&e.family?'<span class="sub">'+colorSub(e.family)+'</span>':'')+(o.exam==='1'&&e.exam?'<span class="sub">'+colorSub(e.exam)+'</span>':''))+'</td>',
+        ex:'<td class="c-ex">'+hiEx(e)+(o.exja==='1'?'<span class="j">'+esc(e.ex_ja)+'</span>':'')+'</td>'};
+      h+='<tr>'+cols.map(function(c){return cell[c]}).join('')+'</tr>';
+    }
+    return h+'</tbody></table>';
+  }
+  var h='<h2 class="ptitle">超かぐや英単語　印刷用プリント（'+nos.length+'語）</h2>';
+  if(!pp) h+=table(0,nos.length);
+  else for(var s=0;s<nos.length;s+=pp) h+='<div class="chunk">'+table(s,Math.min(s+pp,nos.length))+'</div>';
+  return h;
+}
+var doc=document.getElementById('doc');
+document.getElementById('pbtn').addEventListener('click',function(){window.print()});
+var o=parse();
+fetch('words.json').then(function(r){if(!r.ok) throw new Error('words.json '+r.status); return r.json()}).then(function(W){
+  var h=build(W,o);
+  if(!h){doc.innerHTML='<p class="err">印刷する語の指定がありません。アプリの「Chromeで印刷」から開いてください。</p>'; return}
+  doc.innerHTML=h;
+  var fr=document.fonts?document.fonts.ready:Promise.resolve();
+  Promise.race([fr,new Promise(function(r){setTimeout(r,2500)})]).then(function(){
+    requestAnimationFrame(function(){setTimeout(function(){document.body.setAttribute('data-ready','1'); window.print()},200)});
+  });
+}).catch(function(e){doc.innerHTML='<p class="err">読み込めませんでした：'+esc(e.message)+'</p>'});
+})();
+</script>
+</body>
+</html>
