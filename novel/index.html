@@ -1,0 +1,306 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="referrer" content="no-referrer">
+<title>小説 印刷</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Shippori+Mincho:wght@400;700&family=Zen+Kaku+Gothic+New:wght@400;700&display=swap">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/lz-string/1.5.0/lz-string.min.js"></script>
+<style>
+/* 本文はURLのハッシュ（#…&d=圧縮した本文）で受け取る。ハッシュはサーバーに送られない。
+   紙面は A4 の .sheet をJSで1枚ずつ詰めて作る（画面で見たページ＝印刷されるページ）。 */
+:root{--fs:9.5pt;--lh:1.75;--mg:12mm;--z:1;--mincho:"Shippori Mincho","Hiragino Mincho ProN","Yu Mincho","Noto Serif JP",serif;--gothic:"Zen Kaku Gothic New","Hiragino Sans","Yu Gothic","Noto Sans CJK JP",sans-serif}
+*{box-sizing:border-box}
+html,body{margin:0;background:#e9e6e0;color:#000}
+body{font-family:var(--gothic);-webkit-text-size-adjust:100%;text-size-adjust:100%}
+.bar{position:sticky;top:0;z-index:5;background:#f7f5f0;border-bottom:1px solid #cfc9bf;padding:10px 16px;font-size:14px;line-height:1.5;color:#222}
+.bar .row{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;max-width:60rem;margin:0 auto}
+.bar .go{font:inherit;font-weight:700;padding:.5rem 1.2rem;min-height:44px;border:1px solid #222;border-radius:6px;background:#222;color:#fff;cursor:pointer}
+.bar fieldset{border:0;margin:0;padding:0;display:flex;align-items:center;gap:4px;flex-wrap:wrap}
+.bar legend{float:left;font-size:12px;color:#555;margin-right:4px;padding:0}
+.seg{display:inline-flex;border:1px solid #bdb6aa;border-radius:6px;overflow:hidden}
+.seg label{position:relative}
+.seg input{position:absolute;opacity:0;inset:0;margin:0;cursor:pointer}
+.seg span{display:block;padding:.35rem .6rem;min-height:36px;line-height:1.6;font-size:13px;background:#fff;color:#222;cursor:pointer;white-space:nowrap}
+.seg label+label span{border-left:1px solid #bdb6aa}
+.seg input:checked+span{background:#222;color:#fff}
+.seg input:focus-visible+span{outline:2px solid #2f4f8f;outline-offset:-2px}
+#info{font-size:12.5px;color:#555;flex:1 1 14rem;min-width:0}
+#warn{font-size:12.5px;color:#8a4b00;max-width:60rem;margin:6px auto 0}
+#warn:empty{display:none}
+.msg{max-width:40rem;margin:2rem auto;padding:0 16px;font-size:15px;line-height:1.8;color:#222}
+#pages{padding:16px 0 48px;display:flex;flex-direction:column;align-items:center;gap:14px}
+#pages.busy{opacity:.35}
+/* ---- 紙面 ---- */
+.sheet{position:relative;width:210mm;height:297mm;background:#fff;color:#000;overflow:hidden;padding:var(--mg);display:flex;flex-direction:column;box-shadow:0 1px 6px rgba(0,0,0,.18);zoom:var(--z);font-family:var(--mincho);font-size:var(--fs);line-height:var(--lh);font-kerning:normal;line-break:strict;overflow-wrap:anywhere}
+.sheet .pno{position:absolute;left:0;right:0;bottom:calc(var(--mg)/2 - 3pt);text-align:center;font-size:7.5pt;line-height:1;font-family:var(--mincho);writing-mode:horizontal-tb;letter-spacing:.05em}
+.head{flex:none;margin-block-end:1.1em;padding-block-end:.7em;border-block-end:.6pt solid #000}
+.head .ser{font-size:.86em;letter-spacing:.12em;margin:0}
+.head h1{font-size:1.55em;line-height:1.45;margin:.25em 0 .2em;font-weight:700}
+.head .rng{font-size:.86em;margin:0}
+.flow{flex:1 1 auto;min-height:0;min-width:0;overflow:hidden}
+.c2 .flow{column-count:2;column-gap:7mm;column-fill:auto;column-rule:.4pt solid #bbb}
+.flow>*{margin:0}
+.flow p{white-space:pre-wrap}
+.flow .sp{block-size:.55em}
+.flow .spk{padding-inline-start:2em;text-indent:-2em}
+.flow .dlg{padding-inline-start:1em;text-indent:-1em}
+.flow .cont{text-indent:0}
+.flow .note{font-size:.9em}
+.flow .cmt{font-family:var(--gothic);font-size:.88em;line-height:1.55}
+.flow .post{font-family:var(--gothic);font-size:.86em;font-weight:700;margin-block-start:.35em}
+.flow .scene{text-align:center;margin-block:.35em}
+.flow .part{font-weight:700;font-size:1.08em;margin-block:.5em .3em;padding-block:.15em;border-block:.5pt solid #000;text-indent:0}
+.flow .sep{block-size:0;inline-size:auto;border:0;border-block-start:1.2pt solid #000;margin-block:.9em .7em;margin-inline:0}
+.flow .sum-t{font-family:var(--gothic);font-weight:700;font-size:1.1em;line-height:1.5;margin-block-end:.4em}
+.flow .sum-h{font-family:var(--gothic);font-weight:700;margin-block:.55em .1em;padding:.05em .3em;background:#eee;-webkit-print-color-adjust:exact;print-color-adjust:exact;line-height:1.5}
+.flow .li,.flow .sum-p{font-size:.95em;line-height:1.55}
+.flow .li{padding-inline-start:1em;text-indent:-1em}
+.flow .tcy{text-combine-upright:all}
+/* 縦書き */
+.vert .sheet{writing-mode:vertical-rl}
+.vert.c2 .flow{column-gap:8mm}
+.vert .flow .sum-h{background:none;border-inline-start:0;border-block-start:2pt solid #000;padding:0 .1em}
+@media screen and (max-width:600px){.bar{position:static}}
+@media screen and (max-width:840px){#pages{align-items:flex-start;padding-left:12px;padding-right:12px}}
+@page{size:A4 portrait;margin:0}
+@media print{
+  html,body{background:#fff}
+  .bar,.msg{display:none!important}
+  #pages{display:block;padding:0;gap:0;opacity:1!important}
+  .sheet{zoom:1;box-shadow:none;margin:0;break-after:page;page-break-after:always}
+  .sheet:last-child{break-after:auto;page-break-after:auto}
+}
+</style>
+</head>
+<body>
+<div class="bar" id="bar">
+  <div class="row">
+    <button class="go" id="pbtn" type="button">印刷する</button>
+    <fieldset><legend>文字</legend><span class="seg">
+      <label><input type="radio" name="fs" value="s"><span>小</span></label>
+      <label><input type="radio" name="fs" value="m"><span>やや小</span></label>
+      <label><input type="radio" name="fs" value="l"><span>ふつう</span></label></span></fieldset>
+    <fieldset><legend>段組</legend><span class="seg">
+      <label><input type="radio" name="col" value="1"><span>1段</span></label>
+      <label><input type="radio" name="col" value="2"><span>2段</span></label></span></fieldset>
+    <fieldset><legend>向き</legend><span class="seg">
+      <label><input type="radio" name="dir" value="h"><span>横書き</span></label>
+      <label><input type="radio" name="dir" value="v"><span>縦書き</span></label></span></fieldset>
+    <fieldset><legend>余白</legend><span class="seg">
+      <label><input type="radio" name="mg" value="s"><span>狭い</span></label>
+      <label><input type="radio" name="mg" value="m"><span>ふつう</span></label>
+      <label><input type="radio" name="mg" value="l"><span>広い</span></label></span></fieldset>
+    <span id="info">準備中…</span>
+  </div>
+  <div id="warn"></div>
+</div>
+<div id="msg" class="msg" hidden></div>
+<div id="pages"></div>
+<script>
+(function(){
+'use strict';
+var FS={s:'8.5pt',m:'9.5pt',l:'10.5pt'}, MG={s:'8mm',m:'12mm',l:'18mm'};
+var DEF={fs:'m',col:'2',dir:'h',mg:'m'};
+var $=function(id){return document.getElementById(id)};
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+
+/* ---- ハッシュ：fs=s|m|l&col=1|2&dir=h|v&mg=s|m|l&d=<LZString.compressToEncodedURIComponent(JSON)>（d が無ければ j=<encodeURIComponent(JSON)>） ---- */
+function parseHash(){
+  var h=location.hash.replace(/^#/,''), o={}, i=h.search(/(^|&)[dj]=/), data='';
+  if(i>=0){ var k=h.indexOf('=',i)+1; o[h.charAt(k-2)]=h.slice(k); h=h.slice(0,i) }
+  h.split('&').forEach(function(p){ var j=p.indexOf('='); if(j>0) o[p.slice(0,j)]=p.slice(j+1) });
+  return o;
+}
+var H=parseHash(), opt={};
+Object.keys(DEF).forEach(function(k){ opt[k]=H[k]||DEF[k] });
+if(!FS[opt.fs]) opt.fs=DEF.fs; if(opt.col!=='1'&&opt.col!=='2') opt.col=DEF.col; if(opt.dir!=='h'&&opt.dir!=='v') opt.dir=DEF.dir; if(!MG[opt.mg]) opt.mg=DEF.mg;
+var raw=H.d!=null?{d:H.d}:(H.j!=null?{j:H.j}:null);
+function decode(){
+  if(!raw) return null;
+  var s=null;
+  if(raw.d!=null){ if(!window.LZString) throw new Error('展開用のライブラリを読み込めませんでした（通信を確認して再読み込みしてください）'); s=LZString.decompressFromEncodedURIComponent(raw.d) }
+  else s=decodeURIComponent(raw.j);
+  if(!s) throw new Error('本文を展開できませんでした（URLが途中で切れている可能性があります）');
+  var o=JSON.parse(s); if(!o||typeof o.b!=='string') throw new Error('本文が見つかりません');
+  return o;
+}
+function writeHash(){
+  var p=['fs='+opt.fs,'col='+opt.col,'dir='+opt.dir,'mg='+opt.mg];
+  if(raw) p.push(raw.d!=null?'d='+raw.d:'j='+raw.j);
+  try{ history.replaceState(null,'','#'+p.join('&')) }catch(e){}
+}
+
+/* ---- 本文を「段落ブロック」に分ける ---- */
+var EMO=/^(\p{Extended_Pictographic}️?)[「『（(]/u;
+function blocks(body){
+  var out=[], sum=false, prevSp=false;
+  body.replace(/\r\n?/g,'\n').replace(/\s+$/,'').split('\n').forEach(function(l){
+    var t=l.replace(/[\s　]+$/,'');
+    if(!t){ if(!prevSp&&out.length) out.push({k:'sp'}); prevSp=true; return }
+    prevSp=false;
+    if(/^[━─―=＝]{6,}$/.test(t)){ out.push({k:'sep',keep:1}); sum=true; return }
+    if(/^🌕$/u.test(t.trim())){ out.push({k:'scene',x:'🌕'}); return }
+    var m=t.match(/^[\s　]*🌕[\s　]+(.+)$/u); if(m){ out.push({k:'part',x:m[1],keep:1}); return }
+    if(sum){
+      if(/^【.+】/.test(t)) out.push({k:'sum-t',x:t,keep:1});
+      else if(/^[■□◆◇●▼]/.test(t)) out.push({k:'sum-h',x:t,keep:1});
+      else if(/^[・●○◎※]/.test(t)) out.push({k:'li',x:t,split:1});
+      else out.push({k:'sum-p',x:t,split:1});
+      return;
+    }
+    if(/^[\s　]*※/.test(t)){ out.push({k:'note',x:t,split:1}); return }
+    if(/^\d+ 名前：/.test(t)){ out.push({k:'post',x:t,keep:1,split:1}); return }
+    if(/^\[[^\]]*\]$/.test(t)){ out.push({k:'cmt',x:t,split:1}); return }
+    if(EMO.test(t)){ out.push({k:'spk',x:t,split:1}); return }
+    if(/^[「『]/.test(t)){ out.push({k:'dlg',x:t,split:1}); return }
+    out.push({k:'p',x:t,split:1});
+  });
+  while(out.length&&out[out.length-1].k==='sp') out.pop();
+  return out;
+}
+var TCY=/(^|[^0-9A-Za-z.,:\/'])([0-9]{1,2}|!!|!\?|\?!|！！|！？)(?=$|[^0-9A-Za-z.,:\/'])/g;
+function html(s){
+  var e=esc(s);
+  if(opt.dir==='v') e=e.replace(TCY,function(_,a,b){ return a+'<span class="tcy">'+b.replace(/！/g,'!').replace(/？/g,'?')+'</span>' });
+  return e;
+}
+function mk(b,text,cont){
+  var el;
+  if(b.k==='sp'){ el=document.createElement('div'); el.className='sp'; return el }
+  if(b.k==='sep'){ el=document.createElement('hr'); el.className='sep'; return el }
+  el=document.createElement(b.k==='sum-t'||b.k==='sum-h'||b.k==='part'?'h3':'p');
+  el.className=b.k+(cont?' cont':'');
+  el.innerHTML=html(text);
+  return el;
+}
+
+/* ---- 1枚ずつ詰める ---- */
+var meta=null, BL=[], total=0;
+function newSheet(host,first){
+  var s=document.createElement('section'); s.className='sheet';
+  if(first){
+    var h=document.createElement('header'); h.className='head';
+    var ser=[meta.se||meta.s||'',meta.n||''].filter(Boolean).join('　');
+    h.innerHTML=(ser?'<p class="ser">'+esc(ser)+'</p>':'')+'<h1>'+esc(meta.t||'無題')+'</h1>'+(meta.r?'<p class="rng">'+esc(meta.r)+'</p>':'');
+    s.appendChild(h);
+  }
+  var f=document.createElement('div'); f.className='flow'; s.appendChild(f);
+  var n=document.createElement('div'); n.className='pno'; s.appendChild(n);
+  host.appendChild(s);
+  return {s:s,f:f};
+}
+/* 段落の各断片（段組なら段ごと）の箱が、紙面の本文枠に収まっているか */
+function fits(pg,el){
+  var fr=pg.f.getBoundingClientRect(), rs=el.getClientRects();
+  if(!rs.length) return true;
+  for(var i=0;i<rs.length;i++){ var r=rs[i]; if(r.left<fr.left-.5||r.right>fr.right+.5||r.top<fr.top-.5||r.bottom>fr.bottom+.5) return false }
+  return true;
+}
+function paginate(){
+  var host=$('pages'); host.textContent='';
+  var q=BL.map(function(b){ return {b:b,t:b.x||'',c:false} }), pg=newSheet(host,true), sheets=[pg], guard=0;
+  while(q.length&&guard++<200000){
+    var it=q[0], b=it.b;
+    if(b.k==='sp'&&!pg.f.firstChild){ q.shift(); continue }
+    var el=mk(b,it.t,it.c); pg.f.appendChild(el);
+    if(fits(pg,el)){ q.shift(); continue }
+    /* はみ出した：分けられる段落なら、入るところまで入れる */
+    var cps=Array.from(it.t);
+    if(b.split&&cps.length>1){
+      var lo=0, hi=cps.length-1;
+      while(lo<hi){ var mid=(lo+hi+1)>>1; el.innerHTML=html(cps.slice(0,mid).join('')); if(fits(pg,el)) lo=mid; else hi=mid-1 }
+      if(lo>0){
+        el.innerHTML=html(cps.slice(0,lo).join(''));
+        q[0]={b:b,t:cps.slice(lo).join(''),c:true};
+        pg=newSheet(host,false); sheets.push(pg); continue;
+      }
+    }
+    pg.f.removeChild(el);
+    if(!pg.f.firstChild){ pg.f.appendChild(mk(b,it.t,it.c)); q.shift(); pg=newSheet(host,false); sheets.push(pg); continue }
+    /* 見出しをページの最後に残さない */
+    var back=[];
+    while(pg.f.lastChild&&pg.f.childNodes.length>1){
+      var last=pg.f.lastChild; if(!last.__keep) break;
+      pg.f.removeChild(last); back.unshift(last.__it);
+    }
+    q=back.concat(q);
+    pg=newSheet(host,false); sheets.push(pg);
+  }
+  if(!pg.f.firstChild&&sheets.length>1){ host.removeChild(pg.s); sheets.pop() }
+  total=sheets.length;
+  sheets.forEach(function(p,i){ p.s.querySelector('.pno').textContent=(i+1)+' / '+total });
+  return total;
+}
+/* 見出しを戻せるよう、要素に元の項目を覚えさせる */
+var _mk=mk; mk=function(b,t,c){ var el=_mk(b,t,c); el.__it={b:b,t:t,c:c}; el.__keep=!!b.keep; return el };
+
+function apply(){
+  var ds=document.documentElement.style;
+  ds.setProperty('--fs',FS[opt.fs]); ds.setProperty('--mg',MG[opt.mg]); ds.setProperty('--lh',opt.dir==='v'?'1.8':'1.75');
+  document.body.classList.toggle('c2',opt.col==='2'); document.body.classList.toggle('vert',opt.dir==='v');
+  document.querySelectorAll('.bar input').forEach(function(i){ i.checked=(opt[i.name]===i.value) });
+  var w='';
+  if(opt.dir==='v'){
+    var hasEn=/[A-Za-z]{3,}[^\n]*[A-Za-z]{3,}/.test(meta.b.slice(0,40000)) && (meta.b.match(/[A-Za-z]+/g)||[]).length>150;
+    var hasSum=BL.some(function(b){return b.k==='sep'});
+    var hasPost=BL.some(function(b){return b.k==='post'});
+    if(hasPost) hasEn=false;
+    w='縦書きは物語や掌編に向いています。'+(hasEn?'この作品は英文が多く、英文は横倒しになります。':'')+(hasPost?'スレ形式の書き込み欄（番号・日時・ID）は読みにくくなります。':'')+(hasSum&&!hasEn?'まとめの部分も縦に組まれます。':'')+(hasEn||hasPost?'勉強用に読むなら横書きがおすすめです。':'');
+  }
+  $('warn').textContent=w;
+}
+function fitScreen(){
+  var px=210*96/25.4, avail=Math.min(window.innerWidth,document.documentElement.clientWidth||window.innerWidth)-24;
+  document.documentElement.style.setProperty('--z',avail<px?(avail/px).toFixed(4):'1');
+}
+function render(){
+  document.documentElement.style.setProperty('--z','1');
+  apply();
+  var n=paginate();
+  fitScreen();
+  var label={s:'小 8.5pt',m:'やや小 9.5pt',l:'ふつう 10.5pt'}[opt.fs];
+  $('info').textContent='A4 '+n+'枚（'+label+'・'+(opt.col==='2'?'2段':'1段')+'・'+(opt.dir==='v'?'縦書き':'横書き')+'）。印刷画面で「用紙：A4」「倍率：100%（既定）」にしてください。';
+  document.title=(meta.t||'小説')+'（印刷）';
+  document.body.setAttribute('data-pages',n);
+}
+function fontsReady(){
+  if(!document.fonts||!document.fonts.load) return Promise.resolve();
+  var txt=(meta.se||'')+(meta.n||'')+(meta.t||'')+(meta.r||'')+meta.b, uniq={};
+  Array.from(txt).forEach(function(c){ uniq[c]=1 });
+  var chars=Object.keys(uniq).join('')+'0123456789';
+  var ps=[document.fonts.load('400 10pt "Shippori Mincho"',chars),document.fonts.load('700 10pt "Shippori Mincho"',(meta.t||'')+'0123456789/'),document.fonts.load('400 10pt "Zen Kaku Gothic New"',chars),document.fonts.load('700 10pt "Zen Kaku Gothic New"',chars)];
+  return Promise.race([Promise.all(ps).then(function(){return document.fonts.ready}),new Promise(function(r){setTimeout(r,8000)})]).catch(function(){});
+}
+
+$('pbtn').addEventListener('click',function(){ window.print() });
+document.querySelectorAll('.bar input').forEach(function(i){
+  i.addEventListener('change',function(){
+    if(!meta) return; opt[i.name]=i.value; writeHash();
+    $('pages').classList.add('busy');
+    setTimeout(function(){ render(); $('pages').classList.remove('busy') },20);
+  });
+});
+var rt; window.addEventListener('resize',function(){ clearTimeout(rt); rt=setTimeout(function(){ if(meta) fitScreen() },150) });
+
+try{ meta=decode() }catch(e){ meta=null; $('msg').hidden=false; $('msg').textContent=e.message; $('info').textContent='' }
+if(!meta){
+  if(!raw){ $('msg').hidden=false; $('msg').textContent='印刷する本文がありません。書架の読書画面にある「🖨 印刷」から開いてください。'; $('info').textContent='' }
+  $('pbtn').disabled=true;
+  document.body.setAttribute('data-ready','error');
+}else{
+  BL=blocks(meta.b);
+  fontsReady().then(function(){
+    render();
+    document.body.setAttribute('data-ready','1');
+    if(!/(^|&)np=1(&|$)/.test(location.hash.slice(1))) setTimeout(function(){ window.print() },300);
+  });
+}
+})();
+</script>
+</body>
+</html>
