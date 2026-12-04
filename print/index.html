@@ -5,9 +5,9 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex">
 <title>英単語 印刷</title>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Shippori+Mincho:wght@400;700&family=Zen+Kaku+Gothic+New:wght@400;500;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Shippori+Mincho:wght@400;700&family=Zen+Kaku+Gothic+New:wght@300;400;500;700&display=swap">
 <style>
-:root{--redsheet:#ff4b1f}
+:root{--redsheet:#ff7a66;--rsw:400;--rspw:500;--rsb:1px;--rsbc:#ff7a66}
 *{box-sizing:border-box}
 body{margin:0;background:#fff;color:#000;font-family:"Zen Kaku Gothic New","Hiragino Sans","Yu Gothic","Noto Sans CJK JP",sans-serif;font-size:9.2pt;line-height:1.3}
 .bar{padding:10px 16px;border-bottom:1px solid #ccc;background:#f5f3ee;font-size:14px;line-height:1.6}
@@ -21,10 +21,11 @@ body{margin:0;background:#fff;color:#000;font-family:"Zen Kaku Gothic New","Hira
 .ptable td.c-no{text-align:right}
 .ptable td.c-w{font-weight:700;font-size:10pt;font-family:"Shippori Mincho","Hiragino Mincho ProN","Yu Mincho",serif}
 .ptable td.c-ex b{font-weight:800}
-.ptable td.c-ex .j{display:block;font-size:7.5pt;margin-top:.2mm;color:var(--redsheet)}
+.ptable td.c-ex .j{display:block;font-size:7.5pt;margin-top:.2mm;color:var(--redsheet);font-weight:var(--rsw)}
 .ptable .pos{display:inline-block;font-size:6.8pt;border:1px solid #000;border-radius:2px;padding:0 1px;margin-right:1mm;vertical-align:.1em;font-weight:500}
 .ptable td.c-ja,.ptable td.c-ja .pos{color:var(--redsheet)}
-.ptable td.c-ja .pos{border-color:var(--redsheet)}
+.ptable td.c-ja{font-weight:var(--rsw)}
+.ptable td.c-ja .pos{border-color:var(--rsbc);border-width:var(--rsb);font-weight:var(--rspw)}
 .ptable td.c-ja .sub{display:block;font-size:7pt;line-height:1.25;margin-top:.25mm}
 .ptable td.c-ja .sub .en{color:#000}
 .ptable thead{display:table-header-group}
@@ -39,6 +40,16 @@ body{margin:0;background:#fff;color:#000;font-family:"Zen Kaku Gothic New","Hira
 .chunk{break-after:page;page-break-after:always}
 .chunk:last-child{break-after:auto;page-break-after:auto}
 .err{padding:16px;color:#a00}
+.bar .pn{display:block;font-size:13px;margin-top:4px}
+/* 赤シート確認用の色見本（#swatch=1）。アプリの swatchCss と同じ */
+.sw{background:#fff;color:#000;line-height:1.35}
+.sw h2{font-size:13pt;margin:0 0 1.5mm;font-weight:700}.sw .swn{font-size:8.3pt;line-height:1.5;margin:0 0 2.5mm;color:#000}
+.sw table{width:100%;border-collapse:collapse;table-layout:fixed;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.sw th,.sw td{border:1px solid #000;padding:1.5mm 2mm;vertical-align:middle;text-align:left;background:#fff}.sw th{font-size:8.5pt;font-weight:700;color:#000}
+.sw td.nm{font-size:9.5pt;font-weight:700;color:#000}.sw td.nm small{display:block;font-size:7.5pt;font-weight:400}.sw td.ck{text-align:center;font-size:12pt;color:#000}
+.sw .s1{display:block;font-size:9.2pt}.sw .s2{display:block;font-size:7.5pt;margin-top:.8mm}
+.sw .pos{display:inline-block;font-size:6.8pt;border:1px solid;border-radius:2px;padding:0 1px;margin-right:1mm;vertical-align:.1em}
+.sw td.c{-webkit-print-color-adjust:exact;print-color-adjust:exact}
 @media print{
   @page{size:A4 portrait;margin:8mm}
   .bar{display:none}
@@ -47,12 +58,24 @@ body{margin:0;background:#fff;color:#000;font-family:"Zen Kaku Gothic New","Hira
 </style>
 </head>
 <body>
-<div class="bar" id="bar"><button type="button" id="pbtn">印刷する</button><span>Chrome の印刷画面で「両面印刷」と「カラー」を選んでください（この画面はあとで再表示にも使えます）。</span></div>
+<div class="bar" id="bar"><button type="button" id="pbtn">印刷する</button><span>Chrome の印刷画面で「両面印刷」と「カラー」を選んでください（この画面はあとで再表示にも使えます）。</span><span class="pn" id="pnote"></span></div>
 <div class="doc" id="doc"><p>読み込み中…</p></div>
 <script>
 (function(){
 'use strict';
-var SHEETS={shu:'#ff4b1f',red:'#ff1a1a',ora:'#ff7a00',lt:'#ff9a3c'};
+/* 赤シート色の候補（アプリの SHEETS と同じ。並び＝色見本の番号）。明るい色ほど赤シートで消えやすい */
+var SHEETS={pko:['#ff7a66','ピンクオレンジ（既定）'],pnk:['#ff6b9e','ピンク'],plo:['#ffad7a','淡いオレンジ'],bor:['#ff8f3f','明るいオレンジ'],lrd:['#ff5a5a','明るい赤'],lt:['#ff9a3c','薄オレンジ'],ora:['#ff7a00','オレンジ'],shu:['#ff4b1f','朱（前の既定）'],red:['#ff1a1a','赤']};
+var SHEET_DEF='pko';
+var WTS={normal:{w:400,pw:500,b:'1px',bt:1},thin:{w:300,pw:300,b:'1px',bt:.55}};
+function tint(h,a){if(a>=1) return h; var o='#'; for(var i=1;i<7;i+=2){var v=parseInt(h.slice(i,i+2),16); v=Math.round(v*a+255*(1-a)); o+=(v<16?'0':'')+v.toString(16)} return o}
+var PRNOTE='印刷の設定：プリンタの設定で「カラー」、用紙「普通紙」・画質「標準」に。「黒を黒インクだけで印刷」などの節約モードやグレースケール（白黒）はオフにしてください（オンだと色がくすみ、赤シートで消えません）。';
+function swatch(){
+  function cell(col,z){return '<td class="c" style="color:'+col+';font-weight:'+z.w+'"><span class="s1"><span class="pos" style="font-weight:'+z.pw+';border-color:'+tint(col,z.bt)+';border-width:'+z.b+'">形</span>十分な、足りる（～に）</span><span class="s2">例文訳：彼女は旅に出るのに十分なお金をためた。</span></td>'}
+  var h='<div class="sw"><h2>赤シート確認用 色見本</h2><p class="swn">赤シートを重ねて、色のついた文字がいちばん見えなくなった色と太さに ○ をつけ、アプリの「印刷用プリント」→「赤シート色」「文字の太さ」で同じ番号・太さを選んでください。黒い文字（この説明や色の名前）は赤シートを重ねても読めます。<br>'+esc(PRNOTE)+'</p>';
+  h+='<table><colgroup><col style="width:24%"><col style="width:34%"><col style="width:34%"><col style="width:8%"></colgroup><thead><tr><th>番号・色の名前</th><th>ふつう</th><th>細め</th><th>○</th></tr></thead><tbody>';
+  Object.keys(SHEETS).forEach(function(k,i){var c=SHEETS[k]; h+='<tr><td class="nm">'+(i+1)+'. '+esc(c[1])+'<small>'+c[0]+'</small></td>'+cell(c[0],WTS.normal)+cell(c[0],WTS.thin)+'<td class="ck"></td></tr>'});
+  return h+'</tbody></table></div>';
+}
 function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
 function colorSub(t){return esc(t).replace(/([A-Za-zÀ-ʯ][A-Za-z0-9À-ʯ'’\-]*(?:[ ][A-Za-zÀ-ʯ][A-Za-z0-9À-ʯ'’\-]*)*)|([^A-Za-zÀ-ʯ]+)/g,function(m,en){return en?'<span class="en">'+m+'</span>':m})}
 function clozeToken(e){
@@ -65,7 +88,8 @@ function clozeToken(e){
   return best;
 }
 function hiEx(e){var k=clozeToken(e), s=e.ex_en; if(!k) return esc(s); return esc(s.slice(0,k.s))+'<b>'+esc(s.slice(k.s,k.e))+'</b>'+esc(s.slice(k.e))}
-/* ハッシュ: n=番号,番号…&lay=rtl|ltr&bj=1&be=1&exja=1&fam=1&exam=1&sheet=shu|red|ora|lt&pp=auto|10|15|20&cols=2&ex2=1&first=1 */
+/* ハッシュ: n=番号,番号…&lay=rtl|ltr&bj=1&be=1&exja=1&fam=1&exam=1&sheet=pko|pnk|plo|bor|lrd|lt|ora|shu|red&weight=thin&pp=auto|10|15|20&cols=2&ex2=1&first=1
+   #swatch=1 … 赤シート確認用の色見本（1枚） */
 function firstMean(t){var d=0,i,c; for(i=0;i<t.length;i++){c=t[i]; if(c==='('||c==='（')d++; else if(c===')'||c==='）')d=Math.max(0,d-1); else if(d===0&&(c==='、'||c==='；'||c==='／'||c===';')) return t.slice(0,i)} return t}
 function parse(){
   var o={}, h=location.hash.replace(/^#/,'');
@@ -80,7 +104,8 @@ function build(W,o){
   var lay=o.lay==='ltr'?'ltr':'rtl', cols=lay==='rtl'?['no','ex','ja','w']:['no','w','ja','ex']; if(!ex) cols=cols.filter(function(c){return c!=='ex'});
   var NAME={no:'番号',w:'英単語',ja:'意味',ex:'例文'}, WID=two?(ex?{no:'9%',w:'26%',ja:'25%',ex:'40%'}:(cp?{no:'9%',w:'33%',ja:'58%'}:{no:'8%',w:'28%',ja:'64%'})):{no:'7%',w:'20%',ja:'25%',ex:'48%'};
   var pp=!two&&['10','15','20'].indexOf(o.pp)>=0?+o.pp:0;
-  document.documentElement.style.setProperty('--redsheet',SHEETS[o.sheet]||SHEETS.shu);
+  var ds=document.documentElement.style, z=WTS[o.weight]||WTS.normal;
+  ds.setProperty('--redsheet',(SHEETS[o.sheet]||SHEETS[SHEET_DEF])[0]); ds.setProperty('--rsw',z.w); ds.setProperty('--rspw',z.pw); ds.setProperty('--rsb',z.b); ds.setProperty('--rsbc',tint((SHEETS[o.sheet]||SHEETS[SHEET_DEF])[0],z.bt));
   var pst=document.createElement('style'); pst.textContent='@media print{@page{size:A4 portrait;margin:'+PMM+'mm}}'; document.head.appendChild(pst);
   function table(from,to){
     var h='<table class="ptable'+(pp?' pg-'+pp:'')+'"><colgroup>'+cols.map(function(c){return '<col style="width:'+WID[c]+'">'}).join('')+'</colgroup><thead><tr>'+cols.map(function(c){return '<th scope="col">'+NAME[c]+'</th>'}).join('')+'</tr></thead><tbody>';
@@ -125,10 +150,12 @@ function build(W,o){
 var doc=document.getElementById('doc');
 document.getElementById('pbtn').addEventListener('click',function(){window.print()});
 var o=parse();
+document.getElementById('pnote').textContent=PRNOTE;
+if(o.swatch==='1') document.title='赤シート 色見本';
 fetch('words.json').then(function(r){if(!r.ok) throw new Error('words.json '+r.status); return r.json()}).then(function(W){
   var fr=document.fonts?document.fonts.ready:Promise.resolve();
   return Promise.race([fr,new Promise(function(r){setTimeout(r,2500)})]).then(function(){
-  var h=build(W,o);
+  var h=o.swatch==='1'?swatch():build(W,o);
   if(!h){doc.innerHTML='<p class="err">印刷する語の指定がありません。アプリの「Chromeで印刷」から開いてください。</p>'; return}
   doc.innerHTML=h;
   requestAnimationFrame(function(){setTimeout(function(){document.body.setAttribute('data-ready','1'); window.print()},200)});
