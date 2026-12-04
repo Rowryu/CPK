@@ -1,0 +1,284 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>英単語 Chromeで聞く</title>
+<link rel="icon" href="../tango/icon-192.png">
+<link rel="apple-touch-icon" href="../tango/apple-touch-icon.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Shippori+Mincho:wght@400;700&family=Zen+Kaku+Gothic+New:wght@400;500;700&display=swap">
+<style>
+/* アプリ（超かぐや英単語）と同じ紙色・明朝の英単語・角ゴシックの操作 */
+:root{
+  --paper:#f6f4f0; --sheet:#fffdf9; --ink:#22201d; --mute:#6c675f; --rule:#dcd6cc;
+  --accent:#2f4f8f; --accent-ink:#ffffff; --tint:#e9edf6; --focus:#2f4f8f;
+  --f-read:"Shippori Mincho","Hiragino Mincho ProN","Yu Mincho",serif;
+  --f-ui:"Zen Kaku Gothic New","Hiragino Sans","Yu Gothic UI",system-ui,sans-serif;
+  color-scheme:light;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --paper:#161514; --sheet:#1e1c1a; --ink:#ebe6dd; --mute:#a39d93; --rule:#38342f;
+  --accent:#8eaae6; --accent-ink:#161514; --tint:#232a3a; --focus:#8eaae6; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --paper:#161514; --sheet:#1e1c1a; --ink:#ebe6dd; --mute:#a39d93; --rule:#38342f;
+  --accent:#8eaae6; --accent-ink:#161514; --tint:#232a3a; --focus:#8eaae6; color-scheme:dark}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--f-ui);font-size:16px;line-height:1.7;-webkit-tap-highlight-color:transparent}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible,input:focus-visible,summary:focus-visible,li:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+.wrap{max-width:40rem;margin:0 auto;padding-top:1rem;padding-bottom:calc(6.2rem + env(safe-area-inset-bottom,0px));padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+h1{font-size:1.1rem;margin:0;display:flex;align-items:center;gap:.5rem}
+h1 img{width:1.8rem;height:1.8rem;border-radius:.45rem}
+.sub{font-size:.85rem;color:var(--mute)}
+.note{font-size:.85rem;line-height:1.6;background:var(--tint);border-radius:.5rem;padding:.55rem .75rem;margin:.7rem 0}
+.card{background:var(--sheet);border:1px solid var(--rule);border-left:4px solid var(--accent);border-radius:.6rem;padding:.8rem 1rem;margin:.8rem 0}
+.pos-line{display:flex;justify-content:space-between;align-items:baseline;gap:.5rem;font-variant-numeric:tabular-nums}
+.cnt{font-weight:700;color:var(--accent);font-size:1rem}
+.st{font-size:.8rem;color:var(--mute)}
+.word{font-family:var(--f-read);font-weight:700;font-size:2.4rem;line-height:1.25;margin:.2rem 0 .3rem;overflow-wrap:anywhere}
+.mean{font-size:1.25rem;line-height:1.5;font-weight:500;overflow-wrap:anywhere}
+.pos{display:inline-block;font-size:.75rem;border:1px solid currentColor;border-radius:3px;padding:0 3px;margin-right:.35rem;vertical-align:.15em;font-weight:500;line-height:1.4}
+.ex{margin-top:.55rem;font-size:.95rem;line-height:1.55;overflow-wrap:anywhere}
+.ex .en{font-family:var(--f-read)}
+.ex .ja{color:var(--mute);font-size:.88rem}
+.card [data-k]{border-radius:.3rem;transition:background-color .2s}
+.card [data-k].on{background:color-mix(in srgb,var(--accent) 16%,transparent);box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 16%,transparent)}
+details{background:var(--sheet);border:1px solid var(--rule);border-radius:.6rem;padding:.2rem .9rem;margin:.8rem 0}
+summary{font-weight:700;min-height:2.8rem;display:flex;align-items:center;cursor:pointer;line-height:1.4;padding:.35rem 0}
+.sum{display:block;font-weight:400;font-size:.8rem;color:var(--mute)}
+.lab{font-size:.85rem;color:var(--mute);margin:.55rem 0 .25rem}
+.chips{display:flex;flex-wrap:wrap;gap:.4rem}
+.chips button{border:1px solid var(--rule);background:var(--paper);border-radius:999px;padding:.3rem .8rem;font-size:.9rem;min-height:2.6rem}
+.chips button[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink);border-color:var(--accent);font-weight:700}
+.cks{display:grid;grid-template-columns:1fr 1fr;gap:.4rem}
+.ck{display:flex;align-items:center;gap:.45rem;min-height:2.8rem;font-size:.9rem;line-height:1.3;border:1px solid var(--rule);border-radius:.45rem;padding:.2rem .6rem;background:var(--paper);cursor:pointer}
+.ck input{width:1.2rem;height:1.2rem;flex:none;margin:0;accent-color:var(--accent)}
+.set-end{height:.7rem}
+.list{list-style:none;margin:.4rem 0 .8rem;padding:0;border:1px solid var(--rule);border-radius:.6rem;background:var(--sheet);overflow-y:auto;max-height:min(30rem,55vh);overscroll-behavior:contain;position:relative}
+.list li{display:grid;grid-template-columns:2.6rem minmax(0,1fr);gap:.1rem .6rem;padding:.5rem .8rem .5rem .4rem;border-top:1px solid var(--rule);cursor:pointer}
+.list li:first-child{border-top:0}
+.list .n{text-align:right;color:var(--mute);font-variant-numeric:tabular-nums;font-size:.85rem;padding-top:.15rem}
+.list .w{font-family:var(--f-read);font-weight:700;font-size:1.05rem;line-height:1.35;overflow-wrap:anywhere}
+.list .j{grid-column:2;font-size:.85rem;color:var(--mute);line-height:1.45;overflow-wrap:anywhere}
+.list li.cur{background:color-mix(in srgb,var(--accent) 16%,var(--sheet));box-shadow:inset 4px 0 0 var(--accent)}
+.list li.cur .n{color:var(--ink);font-weight:700}
+.bar{position:fixed;left:0;right:0;bottom:0;z-index:20;background:var(--sheet);border-top:1px solid var(--rule);padding:.5rem max(16px,env(safe-area-inset-right,0px)) calc(.5rem + env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px))}
+.bar .in{max-width:40rem;margin:0 auto;display:grid;grid-template-columns:1fr 1.5fr 1fr 1fr;gap:.45rem}
+.bar button{min-height:3.4rem;border:1px solid var(--rule);background:var(--paper);border-radius:.6rem;font-size:.95rem;font-weight:700;padding:0 .2rem;line-height:1.2}
+.bar button.main{background:var(--ink);color:var(--paper);border-color:var(--ink);font-size:1.05rem}
+.err{color:#b3261e;font-weight:700}
+@media (prefers-reduced-motion: reduce){.card [data-k]{transition:none}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1><img src="../tango/icon-192.png" alt="">🎧 Chromeで聞く</h1>
+  <div class="sub">超かぐや英単語　読み上げ（音声ファイル）</div>
+  <div class="note" id="note"><b>画面を消しても再生が続きます。</b>Chrome を完全に閉じると止まります。ロック画面や通知からも 再生・一時停止・前・次 を操作できます。</div>
+  <div class="card" id="card" aria-live="polite">
+    <div class="pos-line"><span class="cnt" id="cnt">読み込み中…</span><span class="st" id="st"></span></div>
+    <div class="word" data-k="w" id="cw"></div>
+    <div class="mean" data-k="m" id="cm"></div>
+    <div class="ex"><div class="en" data-k="e" id="ce"></div><div class="ja" data-k="ej" id="cj"></div></div>
+  </div>
+  <details id="set">
+    <summary><span>読み上げの設定<span class="sum" id="sum"></span></span></summary>
+    <div class="lab">読む項目</div>
+    <div class="cks" id="items"></div>
+    <div class="lab">意味</div><div class="chips" id="c-first"></div>
+    <div class="lab">英単語のくり返し</div><div class="chips" id="c-rep"></div>
+    <div class="lab">語と語の間</div><div class="chips" id="c-gap"></div>
+    <div class="lab">速さ</div><div class="chips" id="c-rate"></div>
+    <div class="set-end"></div>
+  </details>
+  <div class="sub">行をタップすると、その語から読みます。</div>
+  <ol class="list" id="list"></ol>
+</div>
+<div class="bar"><div class="in">
+  <button type="button" id="bprev" aria-label="前の語へ">⏮ 前</button>
+  <button type="button" id="bplay" class="main" aria-label="再生">▶ 再生</button>
+  <button type="button" id="bstop" aria-label="停止">⏹ 停止</button>
+  <button type="button" id="bnext" aria-label="次の語へ">次 ⏭</button>
+</div></div>
+<audio id="au" preload="auto"></audio>
+<script>
+(function(){
+'use strict';
+/* ハッシュ：#n=番号,番号…&items=w,m,e,ej&first=1&rep=1&gap=1&rate=1&start=1
+   音声：audio/NNN{w|m|m1|e|ej}.mp3、無音 audio/s05|s1|s2|s3.mp3、audio/index.json（語番号→ある項目） */
+var ITEMS=[['w','英単語'],['m','意味（日本語）'],['e','例文（英語）'],['ej','例文の日本語訳']];
+var RATES=[0.7,0.8,0.9,1,1.1,1.2,1.3], GAPS=[0.5,1,2,3], GAPF={0.5:'s05',1:'s1',2:'s2',3:'s3'};
+var au=document.getElementById('au'), $=function(i){return document.getElementById(i)};
+var BY={}, HAS={}, S=null, Q=[], qi=0, ON=false, ERRN=0, SYS=false;
+function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+function firstMean(t){var d=0,i,c; for(i=0;i<t.length;i++){c=t[i]; if(c==='('||c==='（')d++; else if(c===')'||c==='）')d=Math.max(0,d-1); else if(d===0&&(c==='、'||c==='；'||c==='／'||c===';')) return t.slice(0,i)} return t}
+function near(L,v,d){v=+v; if(!(v>0)) return d; var b=L[0]; L.forEach(function(x){if(Math.abs(x-v)<Math.abs(b-v)) b=x}); return b}
+function parse(W){
+  var o={}, h=location.hash.replace(/^#/,'');
+  h.split('&').forEach(function(p){var i=p.indexOf('='); if(i>0) o[p.slice(0,i)]=decodeURIComponent(p.slice(i+1))});
+  var nos=String(o.n||'').split(',').map(function(x){return parseInt(x,10)}).filter(function(x){return BY[x]});
+  var all=!nos.length; if(all) nos=W.map(function(e){return e.no});
+  var it=String(o.items==null?'w,m':o.items).split(',').filter(function(k){return /^(w|m|e|ej)$/.test(k)});
+  return {nos:nos, all:all, items:it, first:o.first!=='0', rep:Math.max(1,Math.min(3,parseInt(o.rep,10)||1)),
+    gap:near(GAPS,o.gap,1), rate:near(RATES,o.rate,1), i:Math.max(0,Math.min(nos.length-1,(parseInt(o.start,10)||1)-1))};
+}
+function hash(){
+  return '#n='+S.nos.join(',')+'&items='+S.items.join(',')+'&first='+(S.first?1:0)+'&rep='+S.rep+'&gap='+S.gap+'&rate='+S.rate+'&start='+(S.i+1);
+}
+function summary(){var n={w:'英単語',m:'意味',e:'例文',ej:'例文訳'}; $('sum').textContent=(S.items.map(function(k){return n[k]}).join('・')||'項目なし')+'／'+(S.first?'最初の意味':'意味は全部')+'／'+S.rep+'回／間'+S.gap+'秒／速さ'+(S.rate===1?'1.0':S.rate)}
+function save(){ summary(); if(!S.all) try{history.replaceState(null,'',hash())}catch(e){} }
+function src(no,k){return 'audio/'+('00'+no).slice(-3)+k+'.mp3'}
+function has(k){return S.items.indexOf(k)>=0}
+/* 1語ぶんの再生リスト：英単語×くり返し → 意味 → 例文 → 例文訳（項目の間は0.5秒）→ 語と語の間 */
+function steps(i){
+  var no=S.nos[i], L=[], r, mk=(S.first&&HAS[no]&&HAS[no].indexOf('m1')>=0)?'m1':'m';
+  function add(k,f){ if(L.length) L.push({k:'sil',src:'audio/s05.mp3'}); L.push({k:k,src:src(no,f||k)}) }
+  if(has('w')) for(r=0;r<S.rep;r++) add('w');
+  if(has('m')) add('m',mk);
+  if(has('e')) add('e'); if(has('ej')) add('ej');
+  L.push({k:'sil',src:'audio/'+GAPF[S.gap]+'.mp3',gap:1});
+  return L;
+}
+function prefetch(i){ if(i<S.nos.length&&typeof fetch==='function') steps(i).forEach(function(x){ if(x.k!=='sil') fetch(x.src).catch(function(){}) }) }
+function rateFor(it){return it.k==='sil'?1:S.rate}
+function playStep(){
+  var it=Q[qi]; if(!it) return;
+  au.defaultPlaybackRate=rateFor(it); au.src=it.src; au.playbackRate=rateFor(it);
+  try{au.preservesPitch=true}catch(e){}
+  mark(it.k);
+  var p=au.play(); if(p&&p.catch) p.catch(function(e){ if(e&&e.name==='NotAllowedError'){ON=false; ui()} });
+}
+function enterWord(i){ S.i=i; Q=steps(i); Q.wi=i; qi=0; save(); ui(true); prefetch(i+1) }
+function play(){
+  if(!S.items.length){status('読む項目を1つ以上選んでください'); return}
+  if(!Q.length||Q.wi!==S.i){Q=steps(S.i); Q.wi=S.i; qi=0}
+  ON=true; ERRN=0;
+  if(au.src&&au.paused&&!au.ended&&au.currentTime>0&&Q[qi]&&au.src.indexOf(Q[qi].src)>=0){au.playbackRate=rateFor(Q[qi]); au.play()}
+  else playStep();
+  ui(); prefetch(S.i+1);
+}
+function pause(){ ON=false; SYS=true; au.pause(); SYS=false; ui() }
+function stop(){ ON=false; SYS=true; au.pause(); SYS=false; Q=[]; qi=0; try{au.removeAttribute('src'); au.load()}catch(e){} mark(''); ui() }
+function go(i){
+  var n=S.nos.length; i=Math.max(0,Math.min(n-1,i)); var was=ON;
+  SYS=true; au.pause(); SYS=false;
+  enterWord(i);
+  if(was){ON=true; playStep()} else {try{au.removeAttribute('src'); au.load()}catch(e){} mark('')}
+  ui(true);
+}
+function next(){ if(S.i<S.nos.length-1) go(S.i+1) }
+function prev(){ go(S.i-1) }
+/* 終わったら次へ（タイマーを使わず ended でつなぐ：画面が消えていても進む） */
+function advance(){
+  if(!ON) return;
+  qi++;
+  if(qi>=Q.length){
+    if(S.i+1>=S.nos.length){ ON=false; Q=[]; qi=0; S.i=0; save(); mark(''); ui(true); status('最後まで読みました'); return }
+    enterWord(S.i+1);
+  }
+  playStep();
+}
+au.addEventListener('ended',function(){ERRN=0; advance()});
+au.addEventListener('error',function(){ if(!ON||!au.getAttribute('src')) return; if(++ERRN>6){ON=false; ui(); status('音声を読み込めませんでした（電波を確認して ▶）'); return} advance() });
+/* 他のアプリの音・イヤホンを外した等で止まったとき */
+au.addEventListener('pause',function(){ if(!SYS&&ON&&!au.ended){ON=false; ui()} });
+au.addEventListener('play',function(){ if(!ON&&Q.length){ON=true; ui()} });
+
+/* ---- 表示 ---- */
+var statusMsg='';
+function status(m){statusMsg=m; $('st').textContent=m; statusMsg=''}
+function mark(k){[].forEach.call(document.querySelectorAll('#card [data-k]'),function(x){x.classList.toggle('on',x.dataset.k===(k==='m1'?'m':k))})}
+function midway(){return Q.length>0&&(qi>0||au.currentTime>0)}
+function meanText(e){return S.first?firstMean(e.ja):e.ja}
+function card(){
+  var e=BY[S.nos[S.i]]; if(!e) return;
+  $('cnt').textContent=(S.i+1)+' / '+S.nos.length;
+  $('cw').textContent=e.word;
+  $('cm').innerHTML='<span class="pos">'+esc(e.pos)+'</span>'+esc(meanText(e));
+  $('ce').textContent=e.ex_en||''; $('cj').textContent=e.ex_ja||'';
+  $('st').textContent=ON?'再生中':(midway()?'一時停止中':(statusMsg||'停止中'));
+  statusMsg='';
+}
+function media(){
+  if(!('mediaSession' in navigator)) return;
+  var e=BY[S.nos[S.i]]; if(!e) return;
+  try{
+    navigator.mediaSession.metadata=new MediaMetadata({title:(S.i+1)+'/'+S.nos.length+' '+e.word, artist:firstMean(e.ja), album:'超かぐや英単語',
+      artwork:[{src:new URL('../tango/icon-192.png',location.href).href,sizes:'192x192',type:'image/png'},{src:new URL('../tango/icon-512.png',location.href).href,sizes:'512x512',type:'image/png'}]});
+    navigator.mediaSession.playbackState=ON?'playing':(Q.length?'paused':'none');
+  }catch(err){}
+}
+function ui(scroll){
+  card(); media();
+  var b=$('bplay'); b.textContent=ON?'⏸ 一時停止':'▶ '+(midway()?'続き':'再生'); b.setAttribute('aria-label',ON?'一時停止':'再生');
+  $('bprev').disabled=S.i<=0; $('bnext').disabled=S.i>=S.nos.length-1;
+  var old=document.querySelector('#list li.cur'), li=$('list').children[S.i];
+  if(old!==li){ if(old) old.classList.remove('cur'); if(li) li.classList.add('cur') }
+  if(li) li.setAttribute('aria-current','true'); if(old&&old!==li) old.removeAttribute('aria-current');
+  /* 一覧は枠の中だけスクロール（ページは動かさないので、上の大きな表示は見えたまま） */
+  if(scroll&&li&&!document.hidden){var L=$('list'), top=li.offsetTop-(L.clientHeight-li.offsetHeight)/2;
+    if(li.offsetTop<L.scrollTop||li.offsetTop+li.offsetHeight>L.scrollTop+L.clientHeight){var rm=matchMedia('(prefers-reduced-motion: reduce)').matches; try{L.scrollTo({top:top,behavior:rm?'auto':'smooth'})}catch(e){L.scrollTop=top}}}
+}
+function chips(id,key,L,f){
+  $(id).innerHTML=L.map(function(x){return '<button type="button" data-v="'+x+'" aria-pressed="'+(String(S[key])===String(x))+'">'+f(x)+'</button>'}).join('');
+  $(id).onclick=function(ev){var b=ev.target.closest('button'); if(!b) return; var v=b.dataset.v; S[key]=key==='first'?v==='true':+v; settingsChanged(key); chips(id,key,L,f)};
+}
+function settings(){
+  $('items').innerHTML=ITEMS.map(function(x){return '<label class="ck"><input type="checkbox" data-it="'+x[0]+'"'+(has(x[0])?' checked':'')+'>'+x[1]+'</label>'}).join('');
+  $('items').onchange=function(ev){var k=ev.target.dataset.it; if(!k) return; S.items=ITEMS.map(function(x){return x[0]}).filter(function(x){return x===k?ev.target.checked:has(x)}); settingsChanged('items')};
+  chips('c-first','first',[true,false],function(x){return x?'最初の意味だけ':'全部読む'});
+  chips('c-rep','rep',[1,2,3],function(x){return x+'回'});
+  chips('c-gap','gap',GAPS,function(x){return x+'秒'});
+  chips('c-rate','rate',RATES,function(x){return x===1?'1.0（ふつう）':String(x)});
+}
+/* 設定の変更：速さはすぐ、項目・くり返し・間・意味は次の項目から（いま読んでいる音声は最後まで） */
+var ORD={w:0,m:1,e:2,ej:3};
+/* いまの語の、まだ読んでいない部分だけを新しい設定で作り直す（読み終えた項目より後ろの項目だけ） */
+function rebuild(){
+  var done=Q.slice(0,qi+1), cur=Q[qi], nw=steps(S.i), k0=null, c=0, j, rest, pos=-1, seen=0;
+  for(j=done.length-1;j>=0;j--) if(done[j].k!=='sil'){k0=done[j].k; break}
+  if(!k0) rest=nw;
+  else{
+    done.forEach(function(x){if(x.k===k0) c++});
+    nw.forEach(function(x,n){if(x.k===k0&&++seen<=c) pos=n});
+    if(pos>=0) rest=nw.slice(pos+1);
+    else{ for(j=0;j<nw.length;j++) if(nw[j].k!=='sil'&&ORD[nw[j].k]>ORD[k0]) break;
+      rest=j<nw.length?[{k:'sil',src:'audio/s05.mp3'}].concat(nw.slice(j)):[nw[nw.length-1]] }
+  }
+  if(cur&&cur.gap) rest=[];
+  else if(cur&&cur.k==='sil'&&rest.length&&rest[0].k==='sil'&&!rest[0].gap) rest=rest.slice(1);
+  Q=done.concat(rest); Q.wi=S.i;
+}
+function settingsChanged(key){
+  if(key==='rate'){ if(Q[qi]) au.playbackRate=rateFor(Q[qi]) }
+  else if(Q.length) rebuild();
+  if(key==='first') card();
+  save();
+}
+function list(){
+  $('list').innerHTML=S.nos.map(function(no,i){var e=BY[no]; return '<li tabindex="0" data-i="'+i+'"><span class="n">'+(i+1)+'</span><span class="w">'+esc(e.word)+'</span><span class="j"><span class="pos">'+esc(e.pos)+'</span>'+esc(firstMean(e.ja))+'</span></li>'}).join('');
+  $('list').onclick=function(ev){var li=ev.target.closest('li'); if(li) go(+li.dataset.i)};
+  $('list').onkeydown=function(ev){if(ev.key==='Enter'){var li=ev.target.closest('li'); if(li) go(+li.dataset.i)}};
+}
+$('bplay').onclick=function(){ON?pause():play()};
+$('bstop').onclick=stop; $('bnext').onclick=next; $('bprev').onclick=prev;
+if('mediaSession' in navigator){
+  [['play',play],['pause',pause],['stop',stop],['previoustrack',prev],['nexttrack',next]].forEach(function(a){try{navigator.mediaSession.setActionHandler(a[0],a[1])}catch(e){}});
+}
+Promise.all([
+  fetch('../print/words.json').then(function(r){if(!r.ok) throw new Error('words.json '+r.status); return r.json()}),
+  fetch('audio/index.json').then(function(r){if(!r.ok) throw new Error('audio/index.json '+r.status); return r.json()})
+]).then(function(a){
+  a[0].forEach(function(e){BY[e.no]=e}); HAS=a[1];
+  S=parse(a[0]);
+  if(S.all) $('note').insertAdjacentHTML('beforeend','<br>（語の指定が無いので全'+S.nos.length+'語を番号順に読みます。アプリの「Chromeで聞く」から開くと、表示中のセットを読みます）');
+  settings(); list(); summary(); ui(true); document.body.setAttribute('data-ready','1');
+  window.addEventListener('hashchange',function(){ if(location.hash!==hash()){ stop(); S=parse(a[0]); settings(); list(); ui(true) } });
+}).catch(function(e){$('cnt').innerHTML='<span class="err">読み込めませんでした：'+esc(e.message)+'</span>'});
+window.__listen={state:function(){return {i:S.i,qi:qi,on:ON,q:Q.map(function(x){return x.src}),S:S}},au:au};
+})();
+</script>
+</body>
+</html>
