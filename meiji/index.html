@@ -33,7 +33,7 @@ td.x .w{font-size:7.5pt;font-weight:700;margin-right:1mm}
 <option value="#111">黒（ふつう）</option>
 <option value="blank">空欄（自分で書く）</option>
 </select></label>
-<label><input type="checkbox" id="who" checked>話した人（アイコンと名前）</label>
+<label><input type="checkbox" id="who" checked>話した人のアイコン</label>
 <label><input type="checkbox" id="mk" checked>丸つけ欄</label>
 <button id="go">印刷</button>
 <div class="pg" id="pg"></div>
@@ -42,7 +42,7 @@ td.x .w{font-size:7.5pt;font-weight:700;margin-right:1mm}
 <script>
 (function(){
 var T={105:'明治維新と諸改革',107:'初期外交と士族の反乱',109:'殖産興業と財政',111:'自由民権運動',113:'憲法の制定',115:'初期議会と条約改正',117:'日清戦争と政党',119:'中国分割と日露戦争',121:'韓国併合と大陸進出',123:'産業革命',125:'社会問題と社会主義',127:'思想・宗教・教育',129:'文学・美術・演劇'};
-var NM={i:'🦊彩葉',k:'🐰かぐや',y:'🐙ヤチヨ'},D=[],K='meiji-print-v1',S={col:'#ff7a66',who:true,mk:true,off:{}};
+var NM={i:'🦊',k:'🐰',y:'🐙'},D=[],K='meiji-print-v1',S={col:'#ff7a66',who:true,mk:true,off:{}};
 try{var s=JSON.parse(localStorage.getItem(K)||'{}');for(var k in s)S[k]=s[k]}catch(e){}
 function save(){try{localStorage.setItem(K,JSON.stringify(S))}catch(e){}}
 function esc(s){return String(s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
