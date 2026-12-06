@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>明治 逆一問一答（印刷）</title>
+<title>日本史 逆一問一答（印刷）</title>
 <style>
 *{box-sizing:border-box}
 body{margin:0;background:#eee;color:#111;font:14px/1.5 "Hiragino Kaku Gothic ProN","Noto Sans JP","Yu Gothic",sans-serif}
@@ -9,6 +9,7 @@ body{margin:0;background:#eee;color:#111;font:14px/1.5 "Hiragino Kaku Gothic Pro
 .ctl label{display:flex;gap:4px;align-items:center}
 .ctl select,.ctl button{font:inherit;padding:6px 10px;min-height:38px}
 .ctl button{background:#e8423f;color:#fff;border:0;border-radius:8px;font-weight:700;cursor:pointer}
+.ctl .sel{background:#fff;color:#e8423f;border:1.5px solid #e8423f}
 .pg{display:flex;flex-wrap:wrap;gap:4px 10px;width:100%;font-size:13px}
 .sheet{background:#fff;width:210mm;max-width:100%;margin:12px auto;padding:8mm}
 h2{font-size:13pt;margin:0 0 2mm;border-left:2mm solid #e8423f;padding-left:2mm;break-after:avoid}
@@ -25,7 +26,7 @@ td.x .w{font-size:7.5pt;font-weight:700;margin-right:1mm}
 @media print{@page{size:A4 portrait;margin:8mm}body{background:#fff}.ctl{display:none}.sheet{margin:0;padding:0;width:auto}th{-webkit-print-color-adjust:exact;print-color-adjust:exact}td.x{-webkit-print-color-adjust:exact;print-color-adjust:exact}}
 </style></head><body>
 <div class="ctl">
-<b>明治 逆一問一答（印刷）</b>
+<b>日本史 逆一問一答（印刷）</b><span><button type="button" class="sel" data-r="9">9章だけ</button> <button type="button" class="sel" data-r="10">10章だけ</button> <button type="button" class="sel" data-r="all">全部</button></span>
 <label>説明の色 <select id="col">
 <option value="#ff7a66">赤シートで消える（ピンクオレンジ）</option>
 <option value="#ff6b9e">赤シートで消える（ピンク）</option>
@@ -41,7 +42,7 @@ td.x .w{font-size:7.5pt;font-weight:700;margin-right:1mm}
 <div class="sheet" id="out">読みこみ中…</div>
 <script>
 (function(){
-var T={105:'明治維新と諸改革',107:'初期外交と士族の反乱',109:'殖産興業と財政',111:'自由民権運動',113:'憲法の制定',115:'初期議会と条約改正',117:'日清戦争と政党',119:'中国分割と日露戦争',121:'韓国併合と大陸進出',123:'産業革命',125:'社会問題と社会主義',127:'思想・宗教・教育',129:'文学・美術・演劇'};
+var T={105:'明治維新と諸改革',107:'初期外交と士族の反乱',109:'殖産興業と財政',111:'自由民権運動',113:'憲法の制定',115:'初期議会と条約改正',117:'日清戦争と政党',119:'中国分割と日露戦争',121:'韓国併合と大陸進出',123:'産業革命',125:'社会問題と社会主義',127:'思想・宗教・教育',129:'文学・美術・演劇',131:'大正前期の政治・外交',133:'大正中期の政治・外交',135:'第二次護憲運動と政党政治',137:'大戦景気と社会運動',139:'大正〜昭和初期の文化',141:'金融恐慌と山東出兵',143:'昭和恐慌と協調外交の挫折',145:'満洲事変と恐慌からの脱出',147:'政党内閣の崩壊と軍部',149:'日中戦争と第二次世界大戦',151:'戦時体制と国民生活',153:'太平洋戦争'};
 var NM={i:'🦊',k:'🐰',y:'🐙'},D=[],K='meiji-print-v1',S={col:'#ff7a66',who:true,mk:true,off:{}};
 try{var s=JSON.parse(localStorage.getItem(K)||'{}');for(var k in s)S[k]=s[k]}catch(e){}
 function save(){try{localStorage.setItem(K,JSON.stringify(S))}catch(e){}}
@@ -61,6 +62,7 @@ $('col').onchange=function(){S.col=this.value;save();draw()};
 $('who').onchange=function(){S.who=this.checked;save();draw()};
 $('mk').onchange=function(){S.mk=this.checked;save();draw()};
 $('pg').onchange=function(e){var p=e.target.getAttribute('data-p');if(e.target.checked)delete S.off[p];else S.off[p]=1;save();draw()};
+document.querySelectorAll('.sel').forEach(function(b){b.onclick=function(){var r=b.getAttribute('data-r');S.off={};D.forEach(function(d){var c=d.p<=129?'9':'10';if(r!=='all'&&c!==r)S.off[d.p]=1});save();draw()}});
 $('go').onclick=function(){window.print()};
 fetch('data.json').then(function(r){return r.json()}).then(function(j){D=j;draw()}).catch(function(){$('out').textContent='データを読みこめませんでした'});
 })();
