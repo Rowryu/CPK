@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>明治 逆一問一答（印刷）</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#eee;color:#111;font:14px/1.5 "Hiragino Kaku Gothic ProN","Noto Sans JP","Yu Gothic",sans-serif}
+.ctl{position:sticky;top:0;background:#fff;border-bottom:2px solid #e8423f;padding:10px 16px;display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;z-index:2}
+.ctl b{font-size:16px}
+.ctl label{display:flex;gap:4px;align-items:center}
+.ctl select,.ctl button{font:inherit;padding:6px 10px;min-height:38px}
+.ctl button{background:#e8423f;color:#fff;border:0;border-radius:8px;font-weight:700;cursor:pointer}
+.pg{display:flex;flex-wrap:wrap;gap:4px 10px;width:100%;font-size:13px}
+.sheet{background:#fff;width:210mm;max-width:100%;margin:12px auto;padding:8mm}
+h2{font-size:13pt;margin:0 0 2mm;border-left:2mm solid #e8423f;padding-left:2mm;break-after:avoid}
+h2 small{font-weight:400;font-size:9pt;color:#555}
+table{width:100%;border-collapse:collapse;table-layout:fixed;margin-bottom:5mm}
+th,td{border:.3mm solid #222;padding:1mm 1.5mm;vertical-align:top;font-size:9pt;line-height:1.45}
+th{background:#f3f3f3;font-size:8pt}
+tr{break-inside:avoid}
+.c-m{width:7.5mm}.c-n{width:8mm;text-align:center}.c-t{width:38mm;font-weight:700}
+td.x .w{font-size:7.5pt;font-weight:700;margin-right:1mm}
+.sheetc td.x{color:var(--rc)}
+.blank td.x{color:transparent}
+.foot{font-size:8pt;color:#555;text-align:right}
+@media print{@page{size:A4 portrait;margin:8mm}body{background:#fff}.ctl{display:none}.sheet{margin:0;padding:0;width:auto}th{-webkit-print-color-adjust:exact;print-color-adjust:exact}td.x{-webkit-print-color-adjust:exact;print-color-adjust:exact}}
+</style></head><body>
+<div class="ctl">
+<b>明治 逆一問一答（印刷）</b>
+<label>説明の色 <select id="col">
+<option value="#ff7a66">赤シートで消える（ピンクオレンジ）</option>
+<option value="#ff6b9e">赤シートで消える（ピンク）</option>
+<option value="#ff9a3c">赤シートで消える（薄オレンジ）</option>
+<option value="#111">黒（ふつう）</option>
+<option value="blank">空欄（自分で書く）</option>
+</select></label>
+<label><input type="checkbox" id="who" checked>話した人の名前</label>
+<label><input type="checkbox" id="mk" checked>丸つけ欄</label>
+<button id="go">印刷</button>
+<div class="pg" id="pg"></div>
+</div>
+<div class="sheet" id="out">読みこみ中…</div>
+<script>
+(function(){
+var T={105:'明治維新と諸改革',107:'初期外交と士族の反乱',109:'殖産興業と財政',111:'自由民権運動',113:'憲法の制定',115:'初期議会と条約改正',117:'日清戦争と政党',119:'中国分割と日露戦争',121:'韓国併合と大陸進出',123:'産業革命',125:'社会問題と社会主義',127:'思想・宗教・教育',129:'文学・美術・演劇'};
+var NM={i:'彩葉',k:'かぐや',y:'ヤチヨ'},D=[],K='meiji-print-v1',S={col:'#ff7a66',who:true,mk:true,off:{}};
+try{var s=JSON.parse(localStorage.getItem(K)||'{}');for(var k in s)S[k]=s[k]}catch(e){}
+function save(){try{localStorage.setItem(K,JSON.stringify(S))}catch(e){}}
+function esc(s){return String(s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+var $=function(i){return document.getElementById(i)};
+function draw(){
+ var out=$('out');out.className='sheet'+(S.col==='blank'?' blank':' sheetc');out.style.setProperty('--rc',S.col==='blank'?'#000':S.col);
+ var h='',ps=[];D.forEach(function(d){if(ps.indexOf(d.p)<0)ps.push(d.p)});
+ ps.forEach(function(p){if(S.off[p])return;
+  h+='<h2>p'+p+' '+esc(T[p]||'')+' <small>説明を隠して、用語を見て一言二言で説明する</small></h2><table><colgroup>'+(S.mk?'<col class="c-m">':'')+'<col class="c-n"><col class="c-t"><col></colgroup><tr>'+(S.mk?'<th>○</th>':'')+'<th>No.</th><th>用語</th><th>説明</th></tr>';
+  D.forEach(function(d){if(d.p!==p)return;h+='<tr>'+(S.mk?'<td></td>':'')+'<td class="c-n">'+esc(d.n)+'</td><td>'+esc(d.t)+'</td><td class="x">'+(S.who?'<span class="w">'+NM[d.w]+'</span>':'')+esc(d.x)+'</td></tr>'});
+  h+='</table>'});
+ out.innerHTML=h||'<p>ページが選ばれていません</p>';
+ $('pg').innerHTML=ps.map(function(p){return '<label><input type="checkbox" data-p="'+p+'"'+(S.off[p]?'':' checked')+'>p'+p+' '+esc(T[p]||'')+'</label>'}).join('');
+ $('col').value=S.col;$('who').checked=S.who;$('mk').checked=S.mk}
+$('col').onchange=function(){S.col=this.value;save();draw()};
+$('who').onchange=function(){S.who=this.checked;save();draw()};
+$('mk').onchange=function(){S.mk=this.checked;save();draw()};
+$('pg').onchange=function(e){var p=e.target.getAttribute('data-p');if(e.target.checked)delete S.off[p];else S.off[p]=1;save();draw()};
+$('go').onclick=function(){window.print()};
+fetch('data.json').then(function(r){return r.json()}).then(function(j){D=j;draw()}).catch(function(){$('out').textContent='データを読みこめませんでした'});
+})();
+</script></body></html>
