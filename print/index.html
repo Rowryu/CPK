@@ -18,6 +18,7 @@ body{margin:0;background:#fff;color:#000;font-family:"Zen Kaku Gothic New","Hira
 .ptable{width:100%;border-collapse:collapse;table-layout:fixed;font-size:9.2pt;line-height:1.3;margin:0;-webkit-print-color-adjust:exact;print-color-adjust:exact}
 .ptable th{border:1px solid #000;background:#fff;color:#000;padding:.6mm 1.2mm;text-align:left;font-size:8.5pt;font-weight:700}
 .ptable td{border:1px solid #000;color:#000;background:#fff;padding:.55mm 1.2mm;vertical-align:top;overflow-wrap:anywhere}
+.ptable th.c-mk{text-align:center;padding-left:0;padding-right:0}.ptable td.c-mk{padding-left:0;padding-right:0}
 .ptable td.c-no{text-align:right}
 .ptable td.c-w{font-weight:700;font-size:10pt;font-family:"Shippori Mincho","Hiragino Mincho ProN","Yu Mincho",serif}
 .ptable td.c-ex b{font-weight:800}
@@ -35,7 +36,7 @@ body{margin:0;background:#fff;color:#000;font-family:"Zen Kaku Gothic New","Hira
 .ptable.pg-20 td{padding:.9mm 1.3mm;height:11.5mm}
 .two{display:flex;gap:5mm;align-items:flex-start}.two>div{flex:1 1 0;min-width:0}.two .ptable{margin:0}
 .two.cp .ptable td{height:5.3mm;padding:0 1mm;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:8.5pt;line-height:1.2;vertical-align:middle}
-.two.cp .ptable th{height:4.6mm;padding:0 1mm;font-size:8pt;line-height:1.2}.two.cp .ptable td.c-w{font-size:8.8pt}.two.cp .ptable .pos{font-size:7pt;padding:0 .5px;margin-right:.8mm;vertical-align:.05em}
+.two.cp .ptable th{height:4.6mm;padding:0 1mm;font-size:8pt;line-height:1.2}.two.cp .ptable th.c-mk,.two.cp .ptable td.c-mk{padding-left:0;padding-right:0}.two.cp .ptable td.c-w{font-size:8.8pt}.two.cp .ptable .pos{font-size:7pt;padding:0 .5px;margin-right:.8mm;vertical-align:.05em}
 .two .ptitle,.p2title{margin:0}
 .chunk{break-after:page;page-break-after:always}
 .chunk:last-child{break-after:auto;page-break-after:auto}
@@ -88,7 +89,7 @@ function clozeToken(e){
   return best;
 }
 function hiEx(e){var k=clozeToken(e), s=e.ex_en; if(!k) return esc(s); return esc(s.slice(0,k.s))+'<b>'+esc(s.slice(k.s,k.e))+'</b>'+esc(s.slice(k.e))}
-/* ハッシュ: n=番号,番号…&lay=rtl|ltr&bj=1&be=1&exja=1&fam=1&exam=1&sheet=pko|pnk|plo|bor|lrd|lt|ora|shu|red&weight=thin&pp=auto|10|15|20&cols=2&ex2=1&first=1
+/* ハッシュ: n=番号,番号…&lay=rtl|ltr&bj=1&be=1&exja=1&fam=1&exam=1&sheet=pko|pnk|plo|bor|lrd|lt|ora|shu|red&weight=thin&pp=auto|10|15|20&cols=2&ex2=1&first=1&mark=0|1（丸つけ欄。なければ 1＝あり）
    #swatch=1 … 赤シート確認用の色見本（1枚） */
 function firstMean(t){var d=0,i,c; for(i=0;i<t.length;i++){c=t[i]; if(c==='('||c==='（')d++; else if(c===')'||c==='）')d=Math.max(0,d-1); else if(d===0&&(c==='、'||c==='；'||c==='／'||c===';')) return t.slice(0,i)} return t}
 function parse(){
@@ -102,15 +103,23 @@ function build(W,o){
   if(!nos.length) return null;
   var two=o.cols==='2', ex=!two||o.ex2==='1'||o.exja==='1', fj=two&&o.first==='1', cp=two&&!ex&&o.fam!=='1'&&o.exam!=='1', PMM=two?6:8;
   var lay=o.lay==='ltr'?'ltr':'rtl', cols=lay==='rtl'?['no','ex','ja','w']:['no','w','ja','ex']; if(!ex) cols=cols.filter(function(c){return c!=='ex'});
-  var NAME={no:'番号',w:'英単語',ja:'意味',ex:'例文'}, WID=two?(ex?{no:'9%',w:'26%',ja:'25%',ex:'40%'}:(cp?{no:'9%',w:'33%',ja:'58%'}:{no:'8%',w:'28%',ja:'64%'})):{no:'7%',w:'20%',ja:'25%',ex:'48%'};
+  var mk=o.mark!=='0'; if(mk) cols.unshift('mk');
+  var NAME={mk:'○',no:'番号',w:'英単語',ja:'意味',ex:'例文'}, WID=two?(ex?{no:'9%',w:'26%',ja:'25%',ex:'40%'}:(cp?{no:'9%',w:'33%',ja:'58%'}:{no:'8%',w:'28%',ja:'64%'})):{no:'7%',w:'20%',ja:'25%',ex:'48%'};
+  /* 丸つけ欄（紙の左はし）は固定の幅 7.5mm。1列のときはまず番号の列（見出し「番号」が折り返さない 9mm まで）から、足りなければ英単語・意味の列を詰める（2列は英単語・意味を割合に応じて）。例文の列は変えない（1ページの語数を減らさないため）。アプリの ptTbl と同じ */
+  if(mk){
+    var MKMM=7.5, tw=two?96.5:194, need=MKMM/tw*100, no0=parseFloat(WID.no), noMin=two?no0:9/tw*100, take=Math.min(need,Math.max(0,no0-noMin)), rest=need-take, w0=parseFloat(WID.w), ja0=parseFloat(WID.ja), wj=w0+ja0, tw0, tj0;
+    if(!two){tw0=Math.min(rest,Math.max(0,w0-34/tw*100)); tj0=rest-tw0} else{tw0=rest*w0/wj; tj0=rest*ja0/wj}
+    WID={no:(no0-take).toFixed(2)+'%',w:(w0-tw0).toFixed(2)+'%',ja:(ja0-tj0).toFixed(2)+'%',ex:WID.ex,mk:MKMM+'mm'};
+  }
   var pp=!two&&['10','15','20'].indexOf(o.pp)>=0?+o.pp:0;
   var ds=document.documentElement.style, z=WTS[o.weight]||WTS.normal;
   ds.setProperty('--redsheet',(SHEETS[o.sheet]||SHEETS[SHEET_DEF])[0]); ds.setProperty('--rsw',z.w); ds.setProperty('--rspw',z.pw); ds.setProperty('--rsb',z.b); ds.setProperty('--rsbc',tint((SHEETS[o.sheet]||SHEETS[SHEET_DEF])[0],z.bt));
   var pst=document.createElement('style'); pst.textContent='@media print{@page{size:A4 portrait;margin:'+PMM+'mm}}'; document.head.appendChild(pst);
   function table(from,to){
-    var h='<table class="ptable'+(pp?' pg-'+pp:'')+'"><colgroup>'+cols.map(function(c){return '<col style="width:'+WID[c]+'">'}).join('')+'</colgroup><thead><tr>'+cols.map(function(c){return '<th scope="col">'+NAME[c]+'</th>'}).join('')+'</tr></thead><tbody>';
+    var h='<table class="ptable'+(pp?' pg-'+pp:'')+'"><colgroup>'+cols.map(function(c){return '<col style="width:'+WID[c]+'">'}).join('')+'</colgroup><thead><tr>'+cols.map(function(c){return '<th scope="col"'+(c==='mk'?' class="c-mk"':'')+'>'+NAME[c]+'</th>'}).join('')+'</tr></thead><tbody>';
     for(var i=from;i<to;i++){
       var e=BY[nos[i]], cell={
+        mk:'<td class="c-mk"></td>',
         no:'<td class="c-no">'+(i+1)+'</td>',
         w:'<td class="c-w">'+(o.be==='1'?'':esc(e.word))+'</td>',
         ja:'<td class="c-ja">'+(o.bj==='1'?'':'<span class="pos">'+esc(e.pos)+'</span>'+esc(fj?firstMean(e.ja):e.ja)+(o.fam==='1'&&e.family?'<span class="sub">'+colorSub(e.family)+'</span>':'')+(o.exam==='1'&&e.exam?'<span class="sub">'+colorSub(e.exam)+'</span>':''))+'</td>',
