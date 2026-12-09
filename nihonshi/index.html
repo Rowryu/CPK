@@ -1,0 +1,144 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>日本史 逆一問一答</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="theme-color" content="#e8423f">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="逆一問一答">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@500;700;900&family=Zen+Maru+Gothic:wght@500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday (受験勉強)
+   IDEA 問題集の「重要用語チェック」欄＋赤シート：用語を見て説明を言い、めくって答え合わせ
+   PICTURE 大きな用語カード。めくると三人の誰かが一言で説明する
+   COLOUR 白い紙、墨、問題集の朱赤 #e8423f、赤シートの半透明赤、三人の色（彩葉=藍、かぐや=桃、ヤチヨ=藤）
+   TYPE Zen Kaku Gothic New 900（用語）＋ Zen Maru Gothic（せりふ）
+   LAYOUT 上にページ選び、中央にカード、下に操作。一覧タブは赤シートで隠した表 */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#16110f);--paper:light-dark(#fff,#211a17);--ink:light-dark(#1b1513,#f3ece8);--mute:light-dark(#6d625d,#b5a9a3);--line:light-dark(#e9dcd7,#3a2f2a);--red:light-dark(#e8423f,#ff6a5e);--redsoft:light-dark(#fdeceb,#3a1d1a);--sheet:light-dark(rgba(232,66,63,.9),rgba(255,106,94,.85));--i:light-dark(#2f4fb8,#8ea6ff);--k:light-dark(#d23f86,#ff8cc0);--y:light-dark(#7a52c9,#c2a6ff);--ok:light-dark(#2e8b57,#6fd39a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.6 "Zen Maru Gothic",system-ui,sans-serif;overflow-x:clip}
+.wrap{max-width:860px;margin:0 auto;padding-block:20px 48px;padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+header{display:flex;flex-wrap:wrap;align-items:end;justify-content:space-between;gap:8px 16px;border-bottom:3px solid var(--red);padding-bottom:10px}
+h1{font:900 clamp(26px,5vw,38px)/1.1 "Zen Kaku Gothic New",sans-serif;letter-spacing:-.02em;margin:0}
+h1 small{display:block;font-size:14px;font-weight:500;color:var(--mute);letter-spacing:0;margin-top:4px}
+.tabs{display:flex;gap:4px}
+.tabs button,.chip,.btn{font:inherit;cursor:pointer;border:1.5px solid var(--line);background:var(--paper);color:var(--ink);border-radius:999px;padding:6px 14px;min-height:40px}
+.tabs button[aria-pressed=true],.chip[aria-pressed=true]{background:var(--red);border-color:var(--red);color:#fff}
+.bar{display:flex;flex-wrap:wrap;gap:6px;margin:14px 0 8px}
+.chip{font-size:14px;padding:4px 11px;min-height:36px}
+.opts{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;font-size:14px;color:var(--mute)}
+.opts label{display:flex;gap:5px;align-items:center;cursor:pointer}
+.opts input{width:18px;height:18px;accent-color:var(--red)}
+.card{margin-top:14px;border:1.5px solid var(--line);border-radius:18px;background:var(--paper);min-height:340px;display:grid;grid-template-rows:auto 1fr auto;overflow:hidden}
+.ctop{display:flex;justify-content:space-between;gap:10px;padding:12px 16px;font-size:14px;color:var(--mute);border-bottom:1px dashed var(--line)}
+.term{display:grid;place-items:center;text-align:center;padding:26px 16px 10px;cursor:pointer;gap:14px;align-content:center}
+.term b{font:900 clamp(30px,7vw,52px)/1.15 "Zen Kaku Gothic New",sans-serif;letter-spacing:-.01em;color:var(--red)}
+.term .hint{font-size:14px;color:var(--mute)}
+.ans{margin:0 16px 14px;display:flex;gap:12px;align-items:flex-start;background:var(--redsoft);border-radius:14px;padding:14px}
+.who{flex:none;width:52px;height:52px;border-radius:50%;display:grid;place-items:center;color:#fff;font:700 14px/1 "Zen Kaku Gothic New",sans-serif}
+.who.i{background:color-mix(in srgb,var(--i) 18%,var(--paper))}.who.k{background:color-mix(in srgb,var(--k) 18%,var(--paper))}.who.y{background:color-mix(in srgb,var(--y) 18%,var(--paper))}.who{font-size:28px}
+.ans p{margin:0;font-size:17px}
+.ans .nm{display:block;font-size:13px;font-weight:700;color:var(--mute)}
+.act{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;padding:12px 16px 16px}
+.btn{border-radius:12px;min-height:48px;font-weight:700}
+.btn.go{background:var(--red);border-color:var(--red);color:#fff}
+.btn.ok{border-color:var(--ok);color:var(--ok)}
+.prog{height:6px;background:var(--line);border-radius:3px;margin-top:10px;overflow:hidden}
+.prog i{display:block;height:100%;background:var(--red);transition:width .3s}
+.stat{font-size:14px;color:var(--mute);margin-top:6px;display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.list h2{font:900 20px/1.3 "Zen Kaku Gothic New",sans-serif;margin:26px 0 8px;padding-left:10px;border-left:5px solid var(--red)}
+.row{display:grid;grid-template-columns:2.2em minmax(6em,11em) 1fr;gap:10px;padding:9px 4px;border-bottom:1px solid var(--line);align-items:start}
+.row .n{color:var(--mute);font-variant-numeric:tabular-nums;text-align:right}
+.row .t{font-weight:700;font-family:"Zen Kaku Gothic New",sans-serif}
+.row .t.done::after{content:" ✓";color:var(--ok)}
+.row .x{cursor:pointer;border-radius:6px;transition:background .15s}
+.row .x .w{font-size:13px;font-weight:700;margin-right:4px}
+.row .x .w.i{color:var(--i)}.row .x .w.k{color:var(--k)}.row .x .w.y{color:var(--y)}
+.hide .x:not(.open){background:var(--sheet);color:transparent}
+.hide .x:not(.open) .w{color:transparent}
+.empty{padding:40px 16px;text-align:center;color:var(--mute)}
+.note{font-size:13px;color:var(--mute);margin-top:22px}
+@media(max-width:600px){.row{grid-template-columns:1.8em 1fr}.row .x{grid-column:2}.act{grid-template-columns:1fr 1fr}.act .ok{grid-column:span 2;order:-1}}
+@media(prefers-reduced-motion:reduce){.prog i{transition:none}}
+</style>
+<div class="wrap">
+<header>
+<h1>日本史 逆一問一答<small>9章 近代の日本・10章 二つの大戦・11章 戦後の日本 ― 重要用語を一言二言で説明する</small></h1>
+<div class="tabs"><a class="btn" style="display:inline-flex;align-items:center;text-decoration:none;border-radius:999px" href="../meiji/">印刷</a><button id="tCard" aria-pressed="true">カード</button><button id="tList" aria-pressed="false">一覧</button></div>
+</header>
+<div class="bar" id="pages"></div>
+<div class="opts">
+<label><input type="checkbox" id="oChr">年代順</label>
+<label><input type="checkbox" id="oShuf">シャッフル</label>
+<label><input type="checkbox" id="oLeft">まだのだけ</label>
+<label id="lHide" hidden><input type="checkbox" id="oHide" checked>赤シートで隠す</label>
+</div>
+<main id="view"><div class="empty">読みこみ中…</div></main>
+<p class="note">用語は問題集の「重要用語チェック」欄から（番号が「追」の語は、あとから足した重要語）。説明は三人（🦊彩葉・🐰かぐや・🐙ヤチヨ）が一人ずつ。「言えた」の記録はこの端末だけに残ります。</p>
+</div>
+<script>
+{
+const NM={i:'彩葉',k:'かぐや',y:'ヤチヨ'},IC={i:'🦊',k:'🐰',y:'🐙'};
+const TITLE={105:'明治維新と諸改革',107:'初期外交と士族の反乱',109:'殖産興業と財政',111:'自由民権運動',113:'憲法の制定',115:'初期議会と条約改正',117:'日清戦争と政党',119:'中国分割と日露戦争',121:'韓国併合と大陸進出',123:'産業革命',125:'社会問題と社会主義',127:'思想・宗教・教育',129:'文学・美術・演劇',131:'大正前期の政治・外交',133:'大正中期の政治・外交',135:'第二次護憲運動と政党政治',137:'大戦景気と社会運動',139:'大正〜昭和初期の文化',141:'金融恐慌と山東出兵',143:'昭和恐慌と協調外交の挫折',145:'満洲事変と恐慌からの脱出',147:'政党内閣の崩壊と軍部',149:'日中戦争と第二次世界大戦',151:'戦時体制と国民生活',153:'太平洋戦争',155:'占領と改革',157:'日本の独立と経済復興',159:'55年体制の成立と対米協調外交',161:'高度経済成長と社会の変化',163:'高度経済成長の終焉と保守政権の動揺',165:'冷戦の終結と55年体制の崩壊',167:'1990年代後半以降の内閣'};
+const CH=p=>p<=129?'9':p<=153?'10':'11',CHN={'9':'9章 近代の日本','10':'10章 二つの大戦','11':'11章 戦後の日本'};
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const K='meiji-rev-v1';
+let st={tab:'card',ch:'all',page:'all',shuf:false,chr:false,left:false,hide:true,done:{}};
+try{Object.assign(st,JSON.parse(localStorage.getItem(K)||'{}'))}catch(e){}
+const save=()=>{try{localStorage.setItem(K,JSON.stringify(st))}catch(e){}};
+let D=[],deck=[],pos=0,shown=false;
+const $=id=>document.getElementById(id);
+const key=d=>d.p+'-'+d.n;
+const inSel=d=>(st.ch==='all'||CH(d.p)===st.ch)&&(st.page==='all'||String(d.p)===String(st.page));
+function pool(){let a=D.filter(inSel);if(st.left)a=a.filter(d=>!st.done[key(d)]);return a}
+const byY=(a,b)=>a.y-b.y||a.i-b.i;
+function years(){const re=/(1[89]\d\d|20[0-2]\d)(?=年|〜|～|-)/;D.forEach((d,i)=>{d.i=i;if(typeof d.y==='number')return;const m=re.exec(d.x);d.y=m?+m[1]:null});D.forEach((d,i)=>{if(d.y!=null)return;d.g=1;for(let j=i-1;j>=0&&D[j].p===d.p;j--)if(!D[j].g&&D[j].y!=null){d.y=D[j].y;return}for(let j=i+1;j<D.length&&D[j].p===d.p;j++)if(!D[j].g&&D[j].y!=null){d.y=D[j].y;return}d.y=9999})}
+function build(){deck=pool().slice();if(st.chr)deck.sort(byY);else if(st.shuf)for(let i=deck.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[deck[i],deck[j]]=[deck[j],deck[i]]}pos=0;shown=false;render()}
+function chips(){const chs=[...new Set(D.map(d=>CH(d.p)))];const ps=[...new Set(D.map(d=>d.p))].filter(p=>st.ch==='all'||CH(p)===st.ch);$('pages').innerHTML=['all',...chs].map(c=>`<button class="chip" data-c="${c}" aria-pressed="${st.ch===c}">${c==='all'?'全部の章':CHN[c]}</button>`).join('')+'<span style="flex-basis:100%"></span>'+['all',...ps].map(p=>`<button class="chip" data-p="${p}" aria-pressed="${String(st.page)===String(p)}">${p==='all'?'この範囲ぜんぶ':'p'+p+' '+esc(TITLE[p]||'')}</button>`).join('')}
+function card(){
+ if(!deck.length)return `<div class="card"><div class="empty">${st.left?'このページは全部「言えた」になっています。<br>「まだのだけ」を外すと全部出ます。':'用語がありません'}</div></div>`;
+ if(pos>=deck.length)return `<div class="card"><div class="empty">一周しました（${deck.length}語）<br><br><button class="btn go" id="again">もう一周</button></div></div>`;
+ const d=deck[pos];
+ return `<div class="card"><div class="ctop"><span>${st.chr?`<b>${d.y}年${d.g?'ごろ':''}</b> ・ `:''}p${d.p} ・ ${esc(d.n)}</span><span>${pos+1} / ${deck.length}</span></div>
+ <div class="term" id="flip"><b>${esc(d.t)}</b><span class="hint">${shown?'':'声に出して説明してから、タップでめくる'}</span></div>
+ ${shown?`<div class="ans"><div class="who ${d.w}" aria-label="${NM[d.w]}">${IC[d.w]}</div><p>${esc(d.x)}</p></div>`:''}
+ <div class="act"><button class="btn" id="prev">← もどる</button>${shown?`<button class="btn ok" id="ok">言えた ✓</button><button class="btn go" id="ng">まだ →</button>`:`<button class="btn go" id="show" style="grid-column:span 2">めくる</button>`}</div></div>`}
+function stat(){const a=D.filter(inSel);const n=a.filter(d=>st.done[key(d)]).length;return `<div class="prog"><i style="width:${a.length?n/a.length*100:0}%"></i></div><div class="stat"><span>言えた ${n} / ${a.length}</span><button class="chip" id="reset">この範囲の記録を消す</button></div>`}
+function list(){
+ const a=pool();if(!a.length)return '<div class="empty">用語がありません</div>';
+ if(st.chr)a.sort(byY);const G=d=>st.chr?d.y:d.p;
+ let h='',cur=null;
+ for(const d of a){if(G(d)!==cur){if(cur!==null)h+='</div>';cur=G(d);h+=st.chr?`<h2>${d.y}年</h2><div>`:`<h2>p${d.p} ${esc(TITLE[d.p]||'')}</h2><div>`}
+  h+=`<div class="row"><span class="n">${esc(d.n)}</span><span class="t${st.done[key(d)]?' done':''}">${esc(d.t)}</span><span class="x" data-k="${esc(key(d))}"><span class="w ${d.w}">${IC[d.w]}</span>${esc(d.x)}</span></div>`}
+ return `<div class="list${st.hide?' hide':''}">${h}</div></div>`}
+function render(){
+ $('tCard').setAttribute('aria-pressed',st.tab==='card');$('tList').setAttribute('aria-pressed',st.tab==='list');
+ $('oShuf').checked=st.shuf;$('oChr').checked=st.chr;$('oLeft').checked=st.left;$('oHide').checked=st.hide;$('lHide').hidden=st.tab!=='list';
+ $('view').innerHTML=st.tab==='card'?card()+stat():stat()+list()}
+function mark(v){const d=deck[pos];if(v)st.done[key(d)]=1;else delete st.done[key(d)];save();pos++;shown=false;render()}
+document.addEventListener('click',e=>{
+ const t=e.target.closest('button,.x,#flip');if(!t)return;
+ if(t.dataset.c){st.ch=t.dataset.c;st.page='all';save();chips();build();return}
+ if(t.dataset.p){st.page=t.dataset.p;save();chips();build();return}
+ if(t.classList.contains('x')){t.classList.toggle('open');return}
+ switch(t.id){
+  case 'tCard':st.tab='card';save();render();break;
+  case 'tList':st.tab='list';save();render();break;
+  case 'flip':case 'show':shown=!shown;render();break;
+  case 'ok':mark(true);break;
+  case 'ng':mark(false);break;
+  case 'prev':if(pos>0){pos--;shown=false;render()}break;
+  case 'again':build();break;
+  case 'reset':D.filter(inSel).forEach(d=>delete st.done[key(d)]);save();build();break;
+ }});
+for(const [id,k] of [['oShuf','shuf'],['oChr','chr'],['oLeft','left'],['oHide','hide']])$(id).addEventListener('change',e=>{st[k]=e.target.checked;if(st[k]&&k==='shuf')st.chr=false;if(st[k]&&k==='chr')st.shuf=false;save();k==='hide'?render():build()});
+document.addEventListener('keydown',e=>{if(st.tab!=='card'||e.target.matches('input'))return;if(e.key===' '||e.key==='Enter'){e.preventDefault();if(!shown){shown=true;render()}else mark(false)}else if(e.key==='ArrowRight'&&shown)mark(true);else if(e.key==='ArrowLeft'&&pos>0){pos--;shown=false;render()}});
+fetch('data.json').then(r=>r.json()).then(j=>{D=j;years();chips();build()}).catch(()=>{$('view').innerHTML='<div class="empty">データを読みこめませんでした。ページを開き直してください。</div>'});
+}
+if('serviceWorker' in navigator){try{navigator.serviceWorker.register('sw.js').catch(function(){})}catch(e){}}
+</script>
+
+</body></html>
