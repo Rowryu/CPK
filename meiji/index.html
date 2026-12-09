@@ -73,6 +73,6 @@ $('chr').onchange=function(){S.chr=this.checked;save();draw()};
 $('pg').onchange=function(e){var p=e.target.getAttribute('data-p');if(e.target.checked)delete S.off[p];else S.off[p]=1;save();draw()};
 document.querySelectorAll('.sel').forEach(function(b){b.onclick=function(){var r=b.getAttribute('data-r');S.off={};D.forEach(function(d){var c=d.p<=129?'9':d.p<=153?'10':'11';if(r!=='all'&&c!==r)S.off[d.p]=1});save();draw()}});
 $('go').onclick=function(){window.print()};
-fetch('data.json').then(function(r){return r.json()}).then(function(j){D=j;D.forEach(function(d,i){d.i=i;if(typeof d.y!=='number')d.y=9999});draw()}).catch(function(){$('out').textContent='データを読みこめませんでした'});
+fetch('data.json',{cache:'no-cache'}).then(function(r){return r.json()}).then(function(j){D=j;D.forEach(function(d,i){d.i=i;if(typeof d.y!=='number')d.y=9999});draw()}).catch(function(){$('out').textContent='データを読みこめませんでした'});
 })();
 </script></body></html>
