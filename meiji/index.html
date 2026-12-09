@@ -19,6 +19,7 @@ th,td{border:.3mm solid #222;padding:1mm 1.5mm;vertical-align:top;font-size:9pt;
 th{background:#f3f3f3;font-size:8pt}
 tr{break-inside:avoid}
 .c-m{width:7.5mm}.c-n{width:8mm;text-align:center}.c-n2{width:15mm}.c-t{width:38mm;font-weight:700}
+tr.yr td{background:#fde4e1;font-weight:700;font-size:10pt;border-left:2mm solid #e8423f;-webkit-print-color-adjust:exact;print-color-adjust:exact;break-after:avoid}
 td.c-n2{text-align:center;font-size:8pt;white-space:nowrap}
 td.x .w{font-size:7.5pt;font-weight:700;margin-right:1mm}
 .sheetc td.x{color:var(--rc)}
@@ -57,8 +58,9 @@ function draw(){
  var h='',ps=[];D.forEach(function(d){if(ps.indexOf(d.p)<0)ps.push(d.p)});
  if(S.chr){
   var a=D.filter(function(d){return !S.off[d.p]}).sort(function(x,y){return (x.y-y.y)||(x.i-y.i)}),cur=null;
-  a.forEach(function(d){if(d.y!==cur){if(cur!==null)h+='</table>';cur=d.y;h+='<h2>'+d.y+'年 <small>説明を隠して、用語を見て一言二言で説明する（No.はページ-番号）</small></h2>'+head('c-n2')}h+=row(d,'p'+d.p+'-'+esc(d.n))});
-  if(cur!==null)h+='</table>';
+  if(a.length){h='<h2>年代順 <small>説明を隠して、用語を見て一言二言で説明する（No.はページ-番号）</small></h2><table><colgroup>'+(S.mk?'<col class="c-m">':'')+'<col class="c-n2"><col class="c-t"><col></colgroup><thead><tr>'+(S.mk?'<th>○</th>':'')+'<th>No.</th><th>用語</th><th>説明</th></tr></thead><tbody>';
+  a.forEach(function(d){if(d.y!==cur){cur=d.y;h+='<tr class="yr"><td colspan="'+(S.mk?4:3)+'">'+d.y+'年</td></tr>'}h+=row(d,'p'+d.p+'-'+esc(d.n))});
+  h+='</tbody></table>'}
  }else ps.forEach(function(p){if(S.off[p])return;
   h+='<h2>p'+p+' '+esc(T[p]||'')+' <small>説明を隠して、用語を見て一言二言で説明する</small></h2>'+head('c-n');
   D.forEach(function(d){if(d.p===p)h+=row(d,esc(d.n))});
