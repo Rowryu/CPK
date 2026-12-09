@@ -138,7 +138,7 @@ document.addEventListener('click',e=>{
  }});
 for(const [id,k] of [['oShuf','shuf'],['oChr','chr'],['oLeft','left'],['oHide','hide']])$(id).addEventListener('change',e=>{st[k]=e.target.checked;if(st[k]&&k==='shuf')st.chr=false;if(st[k]&&k==='chr')st.shuf=false;save();k==='hide'?render():build()});
 document.addEventListener('keydown',e=>{if(st.tab!=='card'||e.target.matches('input'))return;if(e.key===' '||e.key==='Enter'){e.preventDefault();if(!shown){shown=true;render()}else mark(false)}else if(e.key==='ArrowRight'&&shown)mark(true);else if(e.key==='ArrowLeft'&&pos>0){pos--;shown=false;render()}});
-fetch('data.json').then(r=>r.json()).then(j=>{D=j;years();chips();build()}).catch(()=>{$('view').innerHTML='<div class="empty">データを読みこめませんでした。ページを開き直してください。</div>'});
+fetch('data.json',{cache:'no-cache'}).then(r=>r.json()).then(j=>{D=j;years();chips();build()}).catch(()=>{$('view').innerHTML='<div class="empty">データを読みこめませんでした。ページを開き直してください。</div>'});
 }
 if('serviceWorker' in navigator){try{navigator.serviceWorker.register('sw.js').catch(function(){})}catch(e){}}
 </script>
