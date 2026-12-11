@@ -28,7 +28,7 @@ td.x .w{font-size:7.5pt;font-weight:700;margin-right:1mm}
 @media print{@page{size:A4 portrait;margin:8mm}body{background:#fff}.ctl{display:none}.sheet{margin:0;padding:0;width:auto}th{-webkit-print-color-adjust:exact;print-color-adjust:exact}td.x{-webkit-print-color-adjust:exact;print-color-adjust:exact}}
 </style></head><body>
 <div class="ctl">
-<b>日本史 逆一問一答（印刷）</b><span><button type="button" class="sel" data-r="9">9章だけ</button> <button type="button" class="sel" data-r="10">10章だけ</button> <button type="button" class="sel" data-r="11">11章だけ</button> <button type="button" class="sel" data-r="all">全部</button></span>
+<b>日本史 逆一問一答（印刷）</b><span id="chs"></span>
 <label>説明の色 <select id="col">
 <option value="#ff7a66">赤シートで消える（ピンクオレンジ）</option>
 <option value="#ff6b9e">赤シートで消える（ピンク）</option>
@@ -45,7 +45,7 @@ td.x .w{font-size:7.5pt;font-weight:700;margin-right:1mm}
 <div class="sheet" id="out">読みこみ中…</div>
 <script>
 (function(){
-var T={105:'明治維新と諸改革',107:'初期外交と士族の反乱',109:'殖産興業と財政',111:'自由民権運動',113:'憲法の制定',115:'初期議会と条約改正',117:'日清戦争と政党',119:'中国分割と日露戦争',121:'韓国併合と大陸進出',123:'産業革命',125:'社会問題と社会主義',127:'思想・宗教・教育',129:'文学・美術・演劇',131:'大正前期の政治・外交',133:'大正中期の政治・外交',135:'第二次護憲運動と政党政治',137:'大戦景気と社会運動',139:'大正〜昭和初期の文化',141:'金融恐慌と山東出兵',143:'昭和恐慌と協調外交の挫折',145:'満洲事変と恐慌からの脱出',147:'政党内閣の崩壊と軍部',149:'日中戦争と第二次世界大戦',151:'戦時体制と国民生活',153:'太平洋戦争',155:'占領と改革',157:'日本の独立と経済復興',159:'55年体制の成立と対米協調外交',161:'高度経済成長と社会の変化',163:'高度経済成長の終焉と保守政権の動揺',165:'冷戦の終結と55年体制の崩壊',167:'1990年代後半以降の内閣'};
+var T={7:'原始時代',9:'弥生時代',11:'ヤマト政権の成立と外交',13:'古墳文化',15:'推古朝の政治・外交と飛鳥文化',17:'律令国家の形成と白鳳文化',19:'律令制度',21:'律令国家の繁栄',23:'奈良時代の政治',25:'天平文化',27:'平安初期の政治と弘仁・貞観文化',29:'平安中期の政治（摂関政治）',31:'国風文化',33:'荘園公領体制の形成',35:'武士の台頭',37:'院政と平安末期の文化',39:'平氏政権と鎌倉幕府の成立',41:'執権政治の成立',43:'鎌倉時代の社会・経済',45:'蒙古襲来と得宗専制政治',47:'鎌倉仏教',49:'鎌倉文化',51:'鎌倉幕府の滅亡から建武の新政へ',53:'南北朝の動乱と室町幕府の成立',55:'室町幕府の展開',57:'室町時代の外交',59:'室町時代の社会・経済',61:'室町仏教と学問・思想',63:'室町文化',65:'戦国時代',67:'ヨーロッパ人の来航',69:'織豊政権',71:'桃山文化',73:'江戸幕府の成立',75:'寺社・町人支配と寛永文化',77:'江戸時代初期の外交',79:'江戸時代の農業と諸産業の発達',81:'江戸時代の商業・交通の発達',83:'文治政治の時代',85:'元禄文化',87:'享保の改革と社会の変容',89:'田沼時代から寛政の改革',91:'宝暦・天明期の文化①（学問・思想）',93:'宝暦・天明期の文化②（教育・文芸・美術）',95:'江戸時代後期の外交',97:'文化・文政時代から天保の改革',99:'化政文化',101:'開国とその影響',103:'江戸幕府の滅亡',105:'明治維新と諸改革',107:'初期外交と士族の反乱',109:'殖産興業と財政',111:'自由民権運動',113:'憲法の制定',115:'初期議会と条約改正',117:'日清戦争と政党',119:'中国分割と日露戦争',121:'韓国併合と大陸進出',123:'産業革命',125:'社会問題と社会主義',127:'思想・宗教・教育',129:'文学・美術・演劇',131:'大正前期の政治・外交',133:'大正中期の政治・外交',135:'第二次護憲運動と政党政治',137:'大戦景気と社会運動',139:'大正〜昭和初期の文化',141:'金融恐慌と山東出兵',143:'昭和恐慌と協調外交の挫折',145:'満洲事変と恐慌からの脱出',147:'政党内閣の崩壊と軍部',149:'日中戦争と第二次世界大戦',151:'戦時体制と国民生活',153:'太平洋戦争',155:'占領と改革',157:'日本の独立と経済復興',159:'55年体制の成立と対米協調外交',161:'高度経済成長と社会の変化',163:'高度経済成長の終焉と保守政権の動揺',165:'冷戦の終結と55年体制の崩壊',167:'1990年代後半以降の内閣'};
 var NM={i:'🦊',k:'🐰',y:'🐙'},D=[],K='meiji-print-v1',S={col:'#ff7a66',who:true,mk:true,chr:false,off:{}};
 try{var s=JSON.parse(localStorage.getItem(K)||'{}');for(var k in s)S[k]=s[k]}catch(e){}
 function save(){try{localStorage.setItem(K,JSON.stringify(S))}catch(e){}}
@@ -59,7 +59,7 @@ function draw(){
  if(S.chr){
   var a=D.filter(function(d){return !S.off[d.p]}).sort(function(x,y){return (x.y-y.y)||(x.i-y.i)}),cur=null;
   if(a.length){h='<h2>年代順 <small>説明を隠して、用語を見て一言二言で説明する（No.はページ-番号）</small></h2><table><colgroup>'+(S.mk?'<col class="c-m">':'')+'<col class="c-n2"><col class="c-t"><col></colgroup><thead><tr>'+(S.mk?'<th>○</th>':'')+'<th>No.</th><th>用語</th><th>説明</th></tr></thead><tbody>';
-  a.forEach(function(d){if(d.y!==cur){cur=d.y;h+='<tr class="yr"><td colspan="'+(S.mk?4:3)+'">'+d.y+'年</td></tr>'}h+=row(d,'p'+d.p+'-'+esc(d.n))});
+  a.forEach(function(d){if(d.y!==cur){cur=d.y;h+='<tr class="yr"><td colspan="'+(S.mk?4:3)+'">'+esc(YL(d))+'</td></tr>'}h+=row(d,'p'+d.p+'-'+esc(d.n))});
   h+='</tbody></table>'}
  }else ps.forEach(function(p){if(S.off[p])return;
   h+='<h2>p'+p+' '+esc(T[p]||'')+' <small>説明を隠して、用語を見て一言二言で説明する</small></h2>'+head('c-n');
@@ -73,8 +73,12 @@ $('who').onchange=function(){S.who=this.checked;save();draw()};
 $('mk').onchange=function(){S.mk=this.checked;save();draw()};
 $('chr').onchange=function(){S.chr=this.checked;save();draw()};
 $('pg').onchange=function(e){var p=e.target.getAttribute('data-p');if(e.target.checked)delete S.off[p];else S.off[p]=1;save();draw()};
-document.querySelectorAll('.sel').forEach(function(b){b.onclick=function(){var r=b.getAttribute('data-r');S.off={};D.forEach(function(d){var c=d.p<=129?'9':d.p<=153?'10':'11';if(r!=='all'&&c!==r)S.off[d.p]=1});save();draw()}});
+var CHB=[[13,'1'],[27,'2'],[35,'3'],[49,'4'],[65,'5'],[77,'6'],[85,'7'],[99,'8'],[129,'9'],[153,'10'],[999,'11']];
+function CH(p){for(var i=0;i<CHB.length;i++)if(p<=CHB[i][0])return CHB[i][1]}
+function YL(d){return d.y<0?(d.e||('紀元前'+(-d.y)+'年')):d.y+'年'}
+function chs(){var c=[];D.forEach(function(d){var x=CH(d.p);if(c.indexOf(x)<0)c.push(x)});$('chs').innerHTML=c.map(function(x){return '<button type="button" class="sel" data-r="'+x+'">'+x+'章だけ</button> '}).join('')+'<button type="button" class="sel" data-r="all">全部</button>';
+document.querySelectorAll('.sel').forEach(function(b){b.onclick=function(){var r=b.getAttribute('data-r');S.off={};D.forEach(function(d){if(r!=='all'&&CH(d.p)!==r)S.off[d.p]=1});save();draw()}})}
 $('go').onclick=function(){window.print()};
-fetch('data.json',{cache:'no-cache'}).then(function(r){return r.json()}).then(function(j){D=j;D.forEach(function(d,i){d.i=i;if(typeof d.y!=='number')d.y=9999});draw()}).catch(function(){$('out').textContent='データを読みこめませんでした'});
+fetch('data.json',{cache:'no-cache'}).then(function(r){return r.json()}).then(function(j){D=j;D.forEach(function(d,i){d.i=i;if(typeof d.y!=='number')d.y=9999});chs();draw()}).catch(function(){$('out').textContent='データを読みこめませんでした'});
 })();
 </script></body></html>
