@@ -13,7 +13,7 @@
 <style>
 /* 本文はURLのハッシュ（#…&d=圧縮した本文）で受け取る。ハッシュはサーバーに送られない。
    紙面は A4 の .sheet をJSで1枚ずつ詰めて作る（画面で見たページ＝印刷されるページ）。 */
-:root{--fs:9.5pt;--lh:1.75;--mg:12mm;--z:1;--mincho:"Shippori Mincho","Hiragino Mincho ProN","Yu Mincho","Noto Serif JP",serif;--gothic:"Zen Kaku Gothic New","Hiragino Sans","Yu Gothic","Noto Sans CJK JP",sans-serif}
+:root{--pw:210mm;--ph:297mm;--fs:9.5pt;--lh:1.75;--mg:12mm;--z:1;--mincho:"Shippori Mincho","Hiragino Mincho ProN","Yu Mincho","Noto Serif JP",serif;--gothic:"Zen Kaku Gothic New","Hiragino Sans","Yu Gothic","Noto Sans CJK JP",sans-serif}
 *{box-sizing:border-box}
 html,body{margin:0;background:#e9e6e0;color:#000}
 body{font-family:var(--gothic);-webkit-text-size-adjust:100%;text-size-adjust:100%}
@@ -36,7 +36,7 @@ body{font-family:var(--gothic);-webkit-text-size-adjust:100%;text-size-adjust:10
 #pages{padding:16px 0 48px;display:flex;flex-direction:column;align-items:center;gap:14px}
 #pages.busy{opacity:.35}
 /* ---- 紙面 ---- */
-.sheet{position:relative;width:210mm;height:297mm;background:#fff;color:#000;overflow:hidden;padding:var(--mg);display:flex;flex-direction:column;box-shadow:0 1px 6px rgba(0,0,0,.18);zoom:var(--z);font-family:var(--mincho);font-size:var(--fs);line-height:var(--lh);font-kerning:normal;line-break:strict;overflow-wrap:anywhere}
+.sheet{position:relative;flex:none;width:var(--pw);height:var(--ph);background:#fff;color:#000;overflow:hidden;padding:var(--mg);display:flex;flex-direction:column;box-shadow:0 1px 6px rgba(0,0,0,.18);zoom:var(--z);font-family:var(--mincho);font-size:var(--fs);line-height:var(--lh);font-kerning:normal;line-break:strict;overflow-wrap:anywhere}
 .sheet .pno{position:absolute;left:0;right:0;bottom:calc(var(--mg)/2 - 3pt);text-align:center;font-size:7.5pt;line-height:1;font-family:var(--mincho);writing-mode:horizontal-tb;letter-spacing:.05em}
 .head{flex:none;margin-block-end:1.1em;padding-block-end:.7em;border-block-end:.6pt solid #000}
 .head .ser{font-size:.86em;letter-spacing:.12em;margin:0}
@@ -61,19 +61,30 @@ body{font-family:var(--gothic);-webkit-text-size-adjust:100%;text-size-adjust:10
 .flow .li,.flow .sum-p{font-size:.95em;line-height:1.55}
 .flow .li{padding-inline-start:1em;text-indent:-1em}
 .flow .tcy{text-combine-upright:all}
+/* 冊子（中とじ）：用紙1面に2ページを並べる */
+.spread{display:flex;flex-direction:row;writing-mode:horizontal-tb;zoom:var(--z);box-shadow:0 1px 6px rgba(0,0,0,.18);background:#fff}
+.spread .sheet{zoom:1;box-shadow:none}
+.spread{position:relative}
+.spread::after{content:"";position:absolute;top:0;bottom:0;left:50%;border-left:1px dashed #c9c3b8;pointer-events:none}
+.lab{font-size:12px;color:#555;margin-bottom:-8px;font-family:var(--gothic)}
 /* 縦書き */
 .vert .sheet{writing-mode:vertical-rl}
 .vert.c2 .flow{column-gap:8mm}
 .vert .flow .sum-h{background:none;border-inline-start:0;border-block-start:2pt solid #000;padding:0 .1em}
 @media screen and (max-width:600px){.bar{position:static}}
 @media screen and (max-width:840px){#pages{align-items:flex-start;padding-left:12px;padding-right:12px}}
-@page{size:A4 portrait;margin:0}
+@page{margin:0}
 @media print{
   html,body{background:#fff}
   .bar,.msg{display:none!important}
   #pages{display:block;padding:0;gap:0;opacity:1!important}
   .sheet{zoom:1;box-shadow:none;margin:0;break-after:page;page-break-after:always}
   .sheet:last-child{break-after:auto;page-break-after:auto}
+  .lab{display:none!important}
+  .spread{zoom:1;box-shadow:none;break-after:page;page-break-after:always;overflow:hidden}
+  .spread:last-child{break-after:auto;page-break-after:auto}
+  .spread .sheet{break-after:auto;page-break-after:auto}
+  .spread::after{display:none}
 }
 </style>
 </head>
@@ -81,6 +92,10 @@ body{font-family:var(--gothic);-webkit-text-size-adjust:100%;text-size-adjust:10
 <div class="bar" id="bar">
   <div class="row">
     <button class="go" id="pbtn" type="button">印刷する</button>
+    <fieldset><legend>形</legend><span class="seg">
+      <label><input type="radio" name="pp" value="a4"><span>A4</span></label>
+      <label><input type="radio" name="pp" value="b5b"><span>B5冊子</span></label>
+      <label><input type="radio" name="pp" value="a4b"><span>A4冊子</span></label></span></fieldset>
     <fieldset><legend>文字</legend><span class="seg">
       <label><input type="radio" name="fs" value="s"><span>小</span></label>
       <label><input type="radio" name="fs" value="m"><span>やや小</span></label>
@@ -104,8 +119,9 @@ body{font-family:var(--gothic);-webkit-text-size-adjust:100%;text-size-adjust:10
 <script>
 (function(){
 'use strict';
-var FS={s:'8.5pt',m:'9.5pt',l:'10.5pt'}, MG={s:'8mm',m:'12mm',l:'18mm'};
-var DEF={fs:'m',col:'2',dir:'h',mg:'m'};
+var FS={s:'8.5pt',m:'9.5pt',l:'10.5pt'}, MG={s:'8mm',m:'12mm',l:'18mm'}, MGB={s:'7mm',m:'10mm',l:'14mm'};
+var PAPER={a4:{w:210,h:297,page:'A4 portrait',bk:0,nm:'A4'},b5b:{w:128.5,h:182,page:'257mm 182mm',bk:1,nm:'B5'},a4b:{w:148.5,h:210,page:'297mm 210mm',bk:1,nm:'A4'}};
+var DEF={fs:'m',col:'2',dir:'h',mg:'m',pp:'a4'};
 var $=function(id){return document.getElementById(id)};
 function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
 
@@ -117,7 +133,9 @@ function parseHash(){
   return o;
 }
 var H=parseHash(), opt={};
+try{ if(!H.pp){ var sv=localStorage.getItem('novel-print-pp'); if(PAPER[sv]){ H.pp=sv; if(PAPER[sv].bk&&!H.col) H.col='1' } } }catch(e){}
 Object.keys(DEF).forEach(function(k){ opt[k]=H[k]||DEF[k] });
+if(!PAPER[opt.pp]) opt.pp=DEF.pp;
 if(!FS[opt.fs]) opt.fs=DEF.fs; if(opt.col!=='1'&&opt.col!=='2') opt.col=DEF.col; if(opt.dir!=='h'&&opt.dir!=='v') opt.dir=DEF.dir; if(!MG[opt.mg]) opt.mg=DEF.mg;
 var raw=H.d!=null?{d:H.d}:(H.j!=null?{j:H.j}:null);
 function decode(){
@@ -130,7 +148,7 @@ function decode(){
   return o;
 }
 function writeHash(){
-  var p=['fs='+opt.fs,'col='+opt.col,'dir='+opt.dir,'mg='+opt.mg];
+  var p=['pp='+opt.pp,'fs='+opt.fs,'col='+opt.col,'dir='+opt.dir,'mg='+opt.mg];
   if(raw) p.push(raw.d!=null?'d='+raw.d:'j='+raw.j);
   try{ history.replaceState(null,'','#'+p.join('&')) }catch(e){}
 }
@@ -233,15 +251,34 @@ function paginate(){
   }
   if(!pg.f.firstChild&&sheets.length>1){ host.removeChild(pg.s); sheets.pop() }
   total=sheets.length;
-  sheets.forEach(function(p,i){ p.s.querySelector('.pno').textContent=(i+1)+' / '+total });
+  var bk=PAPER[opt.pp].bk;
+  sheets.forEach(function(p,i){ p.s.querySelector('.pno').textContent=bk?String(i+1):(i+1)+' / '+total });
+  if(bk) impose(host,sheets);
   return total;
+}
+/* 中とじの面付け：4の倍数に白ページを足し、外側の紙から 表[最後,1] 裏[2,最後-1] …（縦書きは右とじなので左右逆） */
+var paperN=0;
+function impose(host,sheets){
+  var pgs=sheets.map(function(p){return p.s});
+  while(pgs.length%4){ var b=document.createElement('section'); b.className='sheet blank'; pgs.push(b) }
+  var N=pgs.length, v=opt.dir==='v'; host.textContent=''; paperN=N/4;
+  for(var i=0;i<N/4;i++){
+    var sides=[[pgs[N-1-2*i],pgs[2*i]],[pgs[2*i+1],pgs[N-2-2*i]]];
+    sides.forEach(function(pair,j){
+      if(v) pair.reverse();
+      var lab=document.createElement('div'); lab.className='lab'; lab.textContent=(i+1)+'枚目の'+(j?'裏':'表'); host.appendChild(lab);
+      var sp=document.createElement('div'); sp.className='spread'; sp.appendChild(pair[0]); sp.appendChild(pair[1]); host.appendChild(sp);
+    });
+  }
 }
 /* 見出しを戻せるよう、要素に元の項目を覚えさせる */
 var _mk=mk; mk=function(b,t,c){ var el=_mk(b,t,c); el.__it={b:b,t:t,c:c}; el.__keep=!!b.keep; return el };
 
 function apply(){
   var ds=document.documentElement.style;
-  ds.setProperty('--fs',FS[opt.fs]); ds.setProperty('--mg',MG[opt.mg]); ds.setProperty('--lh',opt.dir==='v'?'1.8':'1.75');
+  var P=PAPER[opt.pp]; ds.setProperty('--pw',P.w+'mm'); ds.setProperty('--ph',P.h+'mm');
+  var ps=$('pgsz'); if(!ps){ ps=document.createElement('style'); ps.id='pgsz'; document.head.appendChild(ps) } ps.textContent='@page{size:'+P.page+';margin:0}';
+  ds.setProperty('--fs',FS[opt.fs]); ds.setProperty('--mg',(P.bk?MGB:MG)[opt.mg]); ds.setProperty('--lh',opt.dir==='v'?'1.8':'1.75');
   document.body.classList.toggle('c2',opt.col==='2'); document.body.classList.toggle('vert',opt.dir==='v');
   document.querySelectorAll('.bar input').forEach(function(i){ i.checked=(opt[i.name]===i.value) });
   var w='';
@@ -255,7 +292,7 @@ function apply(){
   $('warn').textContent=w;
 }
 function fitScreen(){
-  var px=210*96/25.4, avail=Math.min(window.innerWidth,document.documentElement.clientWidth||window.innerWidth)-24;
+  var P=PAPER[opt.pp], px=(P.bk?2*P.w:P.w)*96/25.4, avail=Math.min(window.innerWidth,document.documentElement.clientWidth||window.innerWidth)-24;
   document.documentElement.style.setProperty('--z',avail<px?(avail/px).toFixed(4):'1');
 }
 function render(){
@@ -264,7 +301,8 @@ function render(){
   var n=paginate();
   fitScreen();
   var label={s:'小 8.5pt',m:'やや小 9.5pt',l:'ふつう 10.5pt'}[opt.fs];
-  $('info').textContent='A4 '+n+'枚（'+label+'・'+(opt.col==='2'?'2段':'1段')+'・'+(opt.dir==='v'?'縦書き':'横書き')+'）。印刷画面で「用紙：A4」「倍率：100%（既定）」にしてください。';
+  var P=PAPER[opt.pp], tail='（'+label+'・'+(opt.col==='2'?'2段':'1段')+'・'+(opt.dir==='v'?'縦書き':'横書き')+'）。';
+  $('info').textContent=P.bk?(P.nm+' '+paperN+'枚・全'+n+'ページの冊子'+tail+'印刷画面で「用紙：'+P.nm+'」「横向き」「両面印刷・短辺とじ」「倍率：100%」にして、刷った紙を1枚目を外側に重ねて二つ折りにします。'):('A4 '+n+'枚'+tail+'印刷画面で「用紙：A4」「倍率：100%（既定）」にしてください。');
   document.title=(meta.t||'小説')+'（印刷）';
   document.body.setAttribute('data-pages',n);
 }
@@ -280,7 +318,7 @@ function fontsReady(){
 $('pbtn').addEventListener('click',function(){ window.print() });
 document.querySelectorAll('.bar input').forEach(function(i){
   i.addEventListener('change',function(){
-    if(!meta) return; opt[i.name]=i.value; writeHash();
+    if(!meta) return; opt[i.name]=i.value; if(i.name==='pp'){ opt.col=PAPER[opt.pp].bk?'1':'2'; try{ localStorage.setItem('novel-print-pp',opt.pp) }catch(e){} } writeHash();
     $('pages').classList.add('busy');
     setTimeout(function(){ render(); $('pages').classList.remove('busy') },20);
   });
