@@ -56,6 +56,7 @@ h1 small{display:block;font-size:14px;font-weight:500;color:var(--mute);letter-s
 .row{display:grid;grid-template-columns:2.2em minmax(6em,11em) 1fr;gap:10px;padding:9px 4px;border-bottom:1px solid var(--line);align-items:start}
 .row .n{color:var(--mute);font-variant-numeric:tabular-nums;text-align:right}
 .row .t{font-weight:700;font-family:"Zen Kaku Gothic New",sans-serif}
+.ym{display:block;font:500 11.5px/1.4 system-ui,sans-serif;color:var(--mute);letter-spacing:0}.term .ym{font-size:16px;margin-top:8px}
 .row .t.done::after{content:" ✓";color:var(--ok)}
 .row .x{cursor:pointer;border-radius:6px;transition:background .15s}
 .row .x .w{font-size:13px;font-weight:700;margin-right:4px}
@@ -115,7 +116,7 @@ function card(){
  if(pos>=deck.length)return `<div class="card"><div class="empty">一周しました（${deck.length}語）<br><br><button class="btn go" id="again">もう一周</button></div></div>`;
  const d=deck[pos];
  return `<div class="card"><div class="ctop"><span>${st.chr?`<b>${esc(YL(d))}${d.g?'ごろ':''}</b> ・ `:''}p${d.p} ・ ${esc(d.n)}</span><span>${pos+1} / ${deck.length}</span></div>${st.chr&&RL(d.y)?`<div class="rul">${esc(RL(d.y))}</div>`:''}
- <div class="term" id="flip"><b>${esc(d.t)}</b><span class="hint">${shown?'':'声に出して説明してから、タップでめくる'}</span></div>
+ <div class="term" id="flip"><b>${esc(d.t)}${d.r?`<span class="ym">${esc(d.r)}</span>`:''}</b><span class="hint">${shown?'':'声に出して説明してから、タップでめくる'}</span></div>
  ${shown?`<div class="ans"><div class="who ${d.w}" aria-label="${NM[d.w]}">${IC[d.w]}</div><p>${esc(d.x)}</p></div>`:''}
  <div class="act"><button class="btn" id="prev">← もどる</button>${shown?`<button class="btn ok" id="ok">言えた ✓</button><button class="btn go" id="ng">まだ →</button>`:`<button class="btn go" id="show" style="grid-column:span 2">めくる</button>`}</div></div>`}
 function stat(){const a=D.filter(inSel);const n=a.filter(d=>st.done[key(d)]).length;return `<div class="prog"><i style="width:${a.length?n/a.length*100:0}%"></i></div><div class="stat"><span>言えた ${n} / ${a.length}</span><button class="chip" id="reset">この範囲の記録を消す</button></div>`}
@@ -124,7 +125,7 @@ function list(){
  if(st.chr)a.sort(byY);const G=d=>st.chr?d.y:d.p;
  let h='',cur=null;
  for(const d of a){if(G(d)!==cur){if(cur!==null)h+='</div>';cur=G(d);h+=st.chr?`<h2>${esc(YL(d))}${RL(d.y)?`<small class="rul">${esc(RL(d.y))}</small>`:''}</h2><div>`:`<h2>p${d.p} ${esc(TITLE[d.p]||'')}</h2><div>`}
-  h+=`<div class="row"><span class="n">${esc(d.n)}</span><span class="t${st.done[key(d)]?' done':''}">${esc(d.t)}</span><span class="x" data-k="${esc(key(d))}"><span class="w ${d.w}">${IC[d.w]}</span>${esc(d.x)}</span></div>`}
+  h+=`<div class="row"><span class="n">${esc(d.n)}</span><span class="t${st.done[key(d)]?' done':''}">${esc(d.t)}${d.r?`<span class="ym">${esc(d.r)}</span>`:''}</span><span class="x" data-k="${esc(key(d))}"><span class="w ${d.w}">${IC[d.w]}</span>${esc(d.x)}</span></div>`}
  return `<div class="list${st.hide?' hide':''}">${h}</div></div>`}
 function render(){
  $('tCard').setAttribute('aria-pressed',st.tab==='card');$('tList').setAttribute('aria-pressed',st.tab==='list');
