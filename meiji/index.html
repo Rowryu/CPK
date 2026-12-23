@@ -10,6 +10,7 @@ body{margin:0;background:#eee;color:#111;font:14px/1.5 "Hiragino Kaku Gothic Pro
 .ctl select,.ctl button{font:inherit;padding:6px 10px;min-height:38px}
 .ctl button{background:#e8423f;color:#fff;border:0;border-radius:8px;font-weight:700;cursor:pointer}
 .ctl .sel{background:#fff;color:#e8423f;border:1.5px solid #e8423f}
+.ths{display:flex;flex-wrap:wrap;gap:4px 12px;width:100%;font-size:13px;align-items:center}.ths small{color:#555}.ths label{min-height:30px}
 .pg{display:flex;flex-wrap:wrap;gap:4px 10px;width:100%;font-size:13px;max-height:40vh;overflow-y:auto}
 @media screen and (max-width:900px),screen and (max-height:600px){.ctl{position:static}.pg{max-height:none;overflow:visible}}
 .sheet{background:#fff;width:210mm;max-width:100%;margin:12px auto;padding:8mm}
@@ -32,7 +33,7 @@ td.x .w{font-size:7.5pt;font-weight:700;margin-right:1mm}
 </style></head><body>
 <div class="ctl">
 <b>日本史 逆一問一答（印刷）</b><span id="chs"></span>
-<label>テーマ史 <select id="th"><option value="">使わない（ページで選ぶ）</option><option value="c">日中・日朝関係史（古代〜江戸）</option><option value="l">土地制度史・貨幣史（古代〜江戸）</option><option value="b">仏教史（古代〜江戸）</option><option value="a">美術史（原始〜近代）</option></select></label>
+<div class="ths" id="ths"><b>テーマ史</b><small>いくつでも選べる（選ばないときは、下のページで選ぶ）</small><label><input type="checkbox" data-h="c">日中・日朝関係史（古代〜江戸）</label><label><input type="checkbox" data-h="l">土地制度史・貨幣史（古代〜江戸）</label><label><input type="checkbox" data-h="b">仏教史（古代〜江戸）</label><label><input type="checkbox" data-h="a">美術史（原始〜近代）</label><label><input type="checkbox" data-h="j">近現代法制史（明治〜現代）</label><label><input type="checkbox" data-h="h">北海道史（原始〜現代）</label><label><input type="checkbox" data-h="o">沖縄史（原始〜現代）</label><label><input type="checkbox" data-h="w">近現代女性史（明治〜現代）</label><label><input type="checkbox" data-h="e">近現代教育史（明治〜現代）</label></div>
 <label>説明の色 <select id="col">
 <option value="#ff7a66">赤シートで消える（ピンクオレンジ）</option>
 <option value="#ff6b9e">赤シートで消える（ピンク）</option>
@@ -68,10 +69,10 @@ function row(d,no){return '<tr>'+(S.mk?'<td></td>':'')+'<td class="'+(S.chr||S.t
 function draw(){
  var out=$('out');out.className='sheet'+(S.col==='blank'?' blank':' sheetc');out.style.setProperty('--rc',S.col==='blank'?'#000':S.col);
  var h='',ps=[];D.forEach(function(d){if(ps.indexOf(d.p)<0)ps.push(d.p)});
- var TH={c:'日中・日朝関係史',l:'土地制度史・貨幣史',b:'仏教史',a:'美術史'};
+ var TH={c:'日中・日朝関係史',l:'土地制度史・貨幣史',b:'仏教史',a:'美術史',j:'近現代法制史',h:'北海道史',o:'沖縄史',w:'近現代女性史',e:'近現代教育史'},TK=Object.keys(TH).filter(function(h){return S.th.indexOf(h)>=0});
  if(S.chr||S.th){
-  var a=D.filter(function(d){return S.th?(d.h||'').indexOf(S.th)>=0:!S.off[d.p]}).sort(function(x,y){return (x.y-y.y)||(x.i-y.i)}),cur=null;
-  if(a.length){h='<h2>'+(S.th?'テーマ史：'+TH[S.th]:'年代順')+' <small>説明を隠して、用語を見て一言二言で説明する（No.はページ-番号）</small></h2><table><colgroup>'+(S.mk?'<col class="c-m">':'')+'<col class="c-n2"><col class="c-t"><col></colgroup><thead><tr>'+(S.mk?'<th>○</th>':'')+'<th>No.</th><th>用語</th><th>説明</th></tr></thead><tbody>';
+  var a=D.filter(function(d){return S.th?TK.some(function(h){return (d.h||'').indexOf(h)>=0}):!S.off[d.p]}).sort(function(x,y){return (x.y-y.y)||(x.i-y.i)}),cur=null;
+  if(a.length){h='<h2>'+(S.th?'テーマ史：'+TK.map(function(h){return TH[h]}).join('＋'):'年代順')+' <small>説明を隠して、用語を見て一言二言で説明する（No.はページ-番号）</small></h2><table><colgroup>'+(S.mk?'<col class="c-m">':'')+'<col class="c-n2"><col class="c-t"><col></colgroup><thead><tr>'+(S.mk?'<th>○</th>':'')+'<th>No.</th><th>用語</th><th>説明</th></tr></thead><tbody>';
   a.forEach(function(d){if(d.y!==cur){cur=d.y;h+='<tr class="yr"><td colspan="'+(S.mk?4:3)+'">'+esc(YL(d))+(RL(d.y)?'<span class="rul">'+esc(RL(d.y))+'</span>':'')+'</td></tr>'}h+=row(d,'p'+d.p+'-'+esc(d.n))});
   h+='</tbody></table>'}
  }else ps.forEach(function(p){if(S.off[p])return;
@@ -79,10 +80,10 @@ function draw(){
   D.forEach(function(d){if(d.p===p)h+=row(d,esc(d.n))});
   h+='</table>'});
  out.innerHTML=h||'<p>ページが選ばれていません</p>';
- $('pg').hidden=!!S.th;$('chs').hidden=!!S.th;$('th').value=S.th;
+ $('pg').hidden=!!S.th;$('chs').hidden=!!S.th;$('ths').querySelectorAll('input').forEach(function(i){i.checked=S.th.indexOf(i.getAttribute('data-h'))>=0});
  $('pg').innerHTML=ps.map(function(p){return '<label><input type="checkbox" data-p="'+p+'"'+(S.off[p]?'':' checked')+'>p'+p+' '+esc(T[p]||'')+'</label>'}).join('');
  $('col').value=S.col;$('who').checked=S.who;$('mk').checked=S.mk;$('ym').checked=S.ym;$('chr').checked=S.chr}
-$('th').onchange=function(){S.th=this.value;save();draw()};
+$('ths').onchange=function(e){var h=e.target.getAttribute('data-h');S.th=S.th.replace(h,'')+(e.target.checked?h:'');save();draw()};
 $('col').onchange=function(){S.col=this.value;save();draw()};
 $('who').onchange=function(){S.who=this.checked;save();draw()};
 $('mk').onchange=function(){S.mk=this.checked;save();draw()};
