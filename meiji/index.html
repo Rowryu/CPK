@@ -33,7 +33,7 @@ td.x .w{font-size:7.5pt;font-weight:700;margin-right:1mm}
 </style></head><body>
 <div class="ctl">
 <b>日本史 逆一問一答（印刷）</b><span id="chs"></span>
-<div class="ths" id="ths"><b>テーマ史</b><small>いくつでも選べる（選ばないときは、下のページで選ぶ）</small><label><input type="checkbox" data-h="c">日中・日朝関係史（古代〜江戸）</label><label><input type="checkbox" data-h="l">土地制度史・貨幣史（古代〜江戸）</label><label><input type="checkbox" data-h="b">仏教史（古代〜江戸）</label><label><input type="checkbox" data-h="a">美術史（原始〜近代）</label><label><input type="checkbox" data-h="j">近現代法制史（明治〜現代）</label><label><input type="checkbox" data-h="h">北海道史（原始〜現代）</label><label><input type="checkbox" data-h="o">沖縄史（原始〜現代）</label><label><input type="checkbox" data-h="w">近現代女性史（明治〜現代）</label><label><input type="checkbox" data-h="e">近現代教育史（明治〜現代）</label></div>
+<div class="ths" id="ths"><b>テーマ史</b><small>いくつでも選べる</small><label><input type="checkbox" data-h="">使わない（章・ページで選ぶ）</label><label><input type="checkbox" data-h="c">日中・日朝関係史（古代〜江戸）</label><label><input type="checkbox" data-h="l">土地制度史・貨幣史（古代〜江戸）</label><label><input type="checkbox" data-h="b">仏教史（古代〜江戸）</label><label><input type="checkbox" data-h="a">美術史（原始〜近代）</label><label><input type="checkbox" data-h="j">近現代法制史（明治〜現代）</label><label><input type="checkbox" data-h="h">北海道史（原始〜現代）</label><label><input type="checkbox" data-h="o">沖縄史（原始〜現代）</label><label><input type="checkbox" data-h="w">近現代女性史（明治〜現代）</label><label><input type="checkbox" data-h="e">近現代教育史（明治〜現代）</label></div>
 <label>説明の色 <select id="col">
 <option value="#ff7a66">赤シートで消える（ピンクオレンジ）</option>
 <option value="#ff6b9e">赤シートで消える（ピンク）</option>
@@ -80,10 +80,10 @@ function draw(){
   D.forEach(function(d){if(d.p===p)h+=row(d,esc(d.n))});
   h+='</table>'});
  out.innerHTML=h||'<p>ページが選ばれていません</p>';
- $('pg').hidden=!!S.th;$('chs').hidden=!!S.th;$('ths').querySelectorAll('input').forEach(function(i){i.checked=S.th.indexOf(i.getAttribute('data-h'))>=0});
+ $('pg').hidden=!!S.th;$('chs').hidden=!!S.th;$('ths').querySelectorAll('input').forEach(function(i){var h=i.getAttribute('data-h');i.checked=h?S.th.indexOf(h)>=0:!S.th});
  $('pg').innerHTML=ps.map(function(p){return '<label><input type="checkbox" data-p="'+p+'"'+(S.off[p]?'':' checked')+'>p'+p+' '+esc(T[p]||'')+'</label>'}).join('');
  $('col').value=S.col;$('who').checked=S.who;$('mk').checked=S.mk;$('ym').checked=S.ym;$('chr').checked=S.chr}
-$('ths').onchange=function(e){var h=e.target.getAttribute('data-h');S.th=S.th.replace(h,'')+(e.target.checked?h:'');save();draw()};
+$('ths').onchange=function(e){var h=e.target.getAttribute('data-h');S.th=h?S.th.replace(h,'')+(e.target.checked?h:''):'';save();draw()};
 $('col').onchange=function(){S.col=this.value;save();draw()};
 $('who').onchange=function(){S.who=this.checked;save();draw()};
 $('mk').onchange=function(){S.mk=this.checked;save();draw()};
