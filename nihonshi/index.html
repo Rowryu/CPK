@@ -105,14 +105,14 @@ const save=()=>{try{localStorage.setItem(K,JSON.stringify(st))}catch(e){}};
 let D=[],deck=[],pos=0,shown=false;
 const $=id=>document.getElementById(id);
 const key=d=>d.p+'-'+d.n;
-const THM={c:'日中・日朝関係史',l:'土地制度史・貨幣史',b:'仏教史',a:'美術史'},THR={c:'古代〜江戸',l:'古代〜江戸',b:'古代〜江戸',a:'原始〜近代'};
+const THM={c:'日中・日朝関係史',l:'土地制度史・貨幣史',b:'仏教史',a:'美術史',j:'近現代法制史',h:'北海道史',o:'沖縄史',w:'近現代女性史',e:'近現代教育史'},THR={c:'古代〜江戸',l:'古代〜江戸',b:'古代〜江戸',a:'原始〜近代',j:'明治〜現代',h:'原始〜現代',o:'原始〜現代',w:'明治〜現代',e:'明治〜現代'};st.th=[...String(st.th||'')].filter(h=>THM[h]).join('');
 const CHR=()=>st.chr||(!!st.th&&!st.shuf);
-const inSel=d=>st.th?(d.h||'').includes(st.th):(st.ch==='all'||CH(d.p)===st.ch)&&(st.page==='all'||String(d.p)===String(st.page));
+const inSel=d=>st.th?[...st.th].some(h=>(d.h||'').includes(h)):(st.ch==='all'||CH(d.p)===st.ch)&&(st.page==='all'||String(d.p)===String(st.page));
 function pool(){let a=D.filter(inSel);if(st.left)a=a.filter(d=>!st.done[key(d)]);return a}
 const byY=(a,b)=>a.y-b.y||a.i-b.i;
 function years(){const re=/(1[89]\d\d|20[0-2]\d)(?=年|〜|～|-)/;D.forEach((d,i)=>{d.i=i;if(typeof d.y==='number')return;const m=re.exec(d.x);d.y=m?+m[1]:null});D.forEach((d,i)=>{if(d.y!=null)return;d.g=1;for(let j=i-1;j>=0&&D[j].p===d.p;j--)if(!D[j].g&&D[j].y!=null){d.y=D[j].y;return}for(let j=i+1;j<D.length&&D[j].p===d.p;j++)if(!D[j].g&&D[j].y!=null){d.y=D[j].y;return}d.y=9999})}
 function build(){deck=pool().slice();if(CHR())deck.sort(byY);else if(st.shuf)for(let i=deck.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[deck[i],deck[j]]=[deck[j],deck[i]]}pos=0;shown=false;render()}
-function chips(){const th='<span class="thl">テーマ史</span>'+['',...Object.keys(THM)].map(h=>`<button class="chip" data-h="${h}" aria-pressed="${st.th===h}">${h?THM[h]+'<small>（'+THR[h]+'）</small>':'使わない'}</button>`).join('')+'<span style="flex-basis:100%"></span>';if(st.th){$('pages').innerHTML=th;return}const chs=[...new Set(D.map(d=>CH(d.p)))];const ps=[...new Set(D.map(d=>d.p))].filter(p=>st.ch==='all'||CH(p)===st.ch);$('pages').innerHTML=th+['all',...chs].map(c=>`<button class="chip" data-c="${c}" aria-pressed="${st.ch===c}">${c==='all'?'全部の章':CHN[c]}</button>`).join('')+'<span style="flex-basis:100%"></span>'+['all',...ps].map(p=>`<button class="chip" data-p="${p}" aria-pressed="${String(st.page)===String(p)}">${p==='all'?'この範囲ぜんぶ':'p'+p+' '+esc(TITLE[p]||'')}</button>`).join('')}
+function chips(){const th='<span class="thl">テーマ史（いくつでも）</span>'+['',...Object.keys(THM)].map(h=>`<button class="chip" data-h="${h}" aria-pressed="${h?st.th.includes(h):!st.th}">${h?THM[h]+'<small>（'+THR[h]+'）</small>':'使わない'}</button>`).join('')+'<span style="flex-basis:100%"></span>';if(st.th){$('pages').innerHTML=th;return}const chs=[...new Set(D.map(d=>CH(d.p)))];const ps=[...new Set(D.map(d=>d.p))].filter(p=>st.ch==='all'||CH(p)===st.ch);$('pages').innerHTML=th+['all',...chs].map(c=>`<button class="chip" data-c="${c}" aria-pressed="${st.ch===c}">${c==='all'?'全部の章':CHN[c]}</button>`).join('')+'<span style="flex-basis:100%"></span>'+['all',...ps].map(p=>`<button class="chip" data-p="${p}" aria-pressed="${String(st.page)===String(p)}">${p==='all'?'この範囲ぜんぶ':'p'+p+' '+esc(TITLE[p]||'')}</button>`).join('')}
 function card(){
  if(!deck.length)return `<div class="card"><div class="empty">${st.left?'このページは全部「言えた」になっています。<br>「まだのだけ」を外すと全部出ます。':'用語がありません'}</div></div>`;
  if(pos>=deck.length)return `<div class="card"><div class="empty">一周しました（${deck.length}語）<br><br><button class="btn go" id="again">もう一周</button></div></div>`;
@@ -136,7 +136,7 @@ function render(){
 function mark(v){const d=deck[pos];if(v)st.done[key(d)]=1;else delete st.done[key(d)];save();pos++;shown=false;render()}
 document.addEventListener('click',e=>{
  const t=e.target.closest('button,.x,#flip');if(!t)return;
- if(t.dataset.h!==undefined){st.th=t.dataset.h;save();chips();build();return}
+ if(t.dataset.h!==undefined){const h=t.dataset.h;st.th=!h?'':st.th.includes(h)?st.th.replace(h,''):st.th+h;save();chips();build();return}
  if(t.dataset.c){st.ch=t.dataset.c;st.page='all';save();chips();build();return}
  if(t.dataset.p){st.page=t.dataset.p;save();chips();build();return}
  if(t.classList.contains('x')){t.classList.toggle('open');return}
