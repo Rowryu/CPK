@@ -11,6 +11,7 @@ body{margin:0;background:#eee;color:#111;font:14px/1.5 "Hiragino Kaku Gothic Pro
 .ctl button{background:#e8423f;color:#fff;border:0;border-radius:8px;font-weight:700;cursor:pointer}
 .ctl .sel{background:#fff;color:#e8423f;border:1.5px solid #e8423f}
 .ths{display:flex;flex-wrap:wrap;gap:4px 12px;width:100%;font-size:13px;align-items:center}.ths small{color:#555}.ths label{min-height:30px}
+.bk a{color:#e8423f;border:1.5px solid #e8423f;border-radius:8px;padding:4px 8px;text-decoration:none;background:#fff}
 .pg{display:flex;flex-wrap:wrap;gap:4px 10px;width:100%;font-size:13px;max-height:40vh;overflow-y:auto}
 @media screen and (max-width:900px),screen and (max-height:600px){.ctl{position:static}.pg{max-height:none;overflow:visible}}
 .sheet{background:#fff;width:210mm;max-width:100%;margin:12px auto;padding:8mm}
@@ -46,6 +47,7 @@ td.x .w{font-size:7.5pt;font-weight:700;margin-right:1mm}
 <label><input type="checkbox" id="mk" checked>丸つけ欄</label>
 <label><input type="checkbox" id="ym" checked>用語の読み方</label>
 <button id="go">印刷</button>
+<div class="ths bk"><b>小冊子</b><small>章ごとのPDF。A4に両面印刷（短辺とじ）して二つ折り</small><a href="booklet-01.pdf" target="_blank" rel="noopener">1章 日本のおこり</a><a href="booklet-02.pdf" target="_blank" rel="noopener">2章 律令体制の形成</a><a href="booklet-03.pdf" target="_blank" rel="noopener">3章 貴族政治の展開</a><a href="booklet-04.pdf" target="_blank" rel="noopener">4章 武家社会の成立</a><a href="booklet-05.pdf" target="_blank" rel="noopener">5章 武家社会の展開</a><a href="booklet-06.pdf" target="_blank" rel="noopener">6章 織豊政権と幕藩体制の確立</a><a href="booklet-07.pdf" target="_blank" rel="noopener">7章 幕藩体制の展開</a><a href="booklet-08.pdf" target="_blank" rel="noopener">8章 幕藩体制の動揺</a><a href="booklet-09.pdf" target="_blank" rel="noopener">9章 近代の日本</a><a href="booklet-10.pdf" target="_blank" rel="noopener">10章 二つの大戦</a><a href="booklet-11.pdf" target="_blank" rel="noopener">11章 戦後の日本</a></div>
 <div class="pg" id="pg"></div>
 </div>
 <div class="sheet" id="out">読みこみ中…</div>
