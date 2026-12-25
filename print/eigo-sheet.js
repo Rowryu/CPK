@@ -29,6 +29,8 @@ function css(o){
   +'.pp .jr .mkc{padding:0;justify-content:center;font-size:9pt}'
   +'.pp .jr .no{justify-content:flex-end;font-size:7.4pt;color:#000}'
   +'.pp .jr .q{font-weight:500}'
+  +'.pp .jr .q,.pp .jr .a{flex-direction:column;align-items:flex-start;justify-content:center}'
+  +'.pp .jr small{display:block;font-size:6.8pt;font-weight:400;line-height:1.3}'
   /* 英文 */
   +'.pp .bn{break-inside:avoid;page-break-inside:avoid;border:.2mm solid #000;margin-top:-.2mm;font-size:9.4pt}'
   +'.pp .bh{display:flex;align-items:center;gap:2mm;border-bottom:.2mm solid #000;font-size:8pt;padding:0 1.5mm 0 0;min-height:5.5mm}'
@@ -54,7 +56,7 @@ function ttl(o,n){return o&&o.title?'<div class="ttl">'+esc(o.title)+'<span>'+n+
 function juku(items,o){
   var h=ttl(o,items.length)+'<div class="jk c'+(o.cols==='1'?'1':'2')+(o.mark?' mk':'')+'">';
   items.forEach(function(e,i){
-    h+='<div class="jr" data-no="'+e.no+'"><div class="mkc"></div><div class="no">'+(i+1)+'</div><div class="q">'+(o.blank==='q'?'':esc(e.q))+'</div><div class="a rs">'+(o.blank==='a'?'':esc(e.a))+'</div></div>';
+    h+='<div class="jr" data-no="'+e.no+'"><div class="mkc"></div><div class="no">'+(i+1)+'</div><div class="q">'+(o.blank==='q'?'':esc(e.q))+(o.ex&&e.ex?'<small>'+esc(e.ex)+'</small>':'')+'</div><div class="a rs">'+(o.blank==='a'?'':esc(e.a))+(o.ex&&e.exj&&o.blank!=='a'?'<small>'+esc(e.exj)+'</small>':'')+'</div></div>';
   });
   return h+'</div>';
 }
