@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="ja"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>英熟語・英文プリント</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@400;500;700&display=swap">
+<style>
+@page{size:A4 portrait;margin:8mm}
+html,body{margin:0;background:#fff;color:#000}
+#bar{font-family:system-ui,sans-serif;font-size:14px;background:#f1efe9;border-bottom:1px solid #ccc;padding:10px 12px;display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+#bar button{font:inherit;font-weight:700;padding:8px 18px;border-radius:8px;border:1px solid #2f4f8f;background:#2f4f8f;color:#fff;cursor:pointer}
+#out{padding:8mm;max-width:210mm;margin:0 auto}
+@media print{#bar{display:none}#out{padding:0;max-width:none}}
+</style>
+<style id="ppcss"></style>
+</head><body>
+<div id="bar"><button type="button" id="go">印刷する</button><span id="msg">読み込み中…</span><span>プリンタの設定：A4・カラー・普通紙。倍率は100%。</span></div>
+<div id="out"></div>
+<script src="eigo-sheet.js"></script>
+<script>
+/* アプリ「超かぐや英熟語・英文」の印刷専用ページ。このページ自体は中身を持たない。
+   プリントの中身はリンクの # より後ろ（d=z.<圧縮してbase64url> または d=u.<base64url>）に入っていて、サーバーには送られない。
+   中身 = {k:'j'|'b', o:{紙面の設定}, items:[…]}。auto=0 なら自動で印刷画面を出さない */
+function b64d(s){s=s.replace(/-/g,'+').replace(/_/g,'/'); var b=atob(s), u=new Uint8Array(b.length); for(var i=0;i<b.length;i++) u[i]=b.charCodeAt(i); return u}
+async function payload(){
+  var m=/(?:^|[#&])d=([zu])\.([A-Za-z0-9_-]+)/.exec(location.hash); if(!m) return null;
+  var u=b64d(m[2]);
+  if(m[1]==='z'){var st=new Blob([u]).stream().pipeThrough(new DecompressionStream('deflate-raw')); u=new Uint8Array(await new Response(st).arrayBuffer())}
+  return JSON.parse(new TextDecoder().decode(u));
+}
+payload().then(function(p){
+  var msg=document.getElementById('msg');
+  if(!p||!p.items||!p.items.length){msg.textContent='プリントの中身がありません。アプリの「Chromeで印刷」から開いてください。'; return}
+  var k=p.k==='b'?'b':'j', o=p.o||{};
+  document.getElementById('ppcss').textContent=SHEET.css(o);
+  document.getElementById('out').innerHTML=SHEET.html(k,p.items,o);
+  msg.textContent=p.items.length+(o.unit||'')+'。';
+  if(/[#&]auto=0/.test(location.hash)) return;
+  var f=document.fonts&&document.fonts.ready?document.fonts.ready:Promise.resolve();
+  f.then(function(){setTimeout(function(){window.print()},400)});
+}).catch(function(){document.getElementById('msg').textContent='プリントを開けませんでした。アプリからもう一度開いてください。'});
+document.getElementById('go').addEventListener('click',function(){window.print()});
+</script>
+</body></html>
