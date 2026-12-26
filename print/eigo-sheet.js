@@ -31,6 +31,14 @@ function css(o){
   +'.pp .jr .q{font-weight:500}'
   +'.pp .jr .q,.pp .jr .a{flex-direction:column;align-items:flex-start;justify-content:center}'
   +'.pp .jr small{display:block;font-size:6.8pt;font-weight:400;line-height:1.3}'
+  /* 単語：100語で1ページ（1行の高さを固定、長い意味は…で切る） */
+  +'.pp .jk.fit .jr{height:5.4mm;min-height:0;font-size:8.4pt;grid-template-columns:var(--mk,0) 7mm 27mm minmax(0,1fr)}'
+  +'.pp .jk.fit .jr .a{font-size:7.6pt}.pp .jk.fit .jr .a.s1{font-size:6.6pt}.pp .jk.fit .jr .a.s2{font-size:5.6pt;letter-spacing:-.02em}'
+  +'.pp .jk.fit .jr .a.s3{font-size:5.6pt;letter-spacing:-.02em;white-space:normal;line-height:2mm;text-overflow:clip}'
+  +'.pp .jk.fit .jr>div{padding:.7mm 1mm}'
+  +'.pp .jk.fit .jr .q,.pp .jk.fit .jr .a{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:4mm;min-width:0}'
+  +'.pp .jk.fit+.jk.fit{break-before:page;page-break-before:always;margin-top:3mm}'
+  +'@media print{.pp .jk.fit+.jk.fit{margin-top:0}}'
   /* 英文 */
   +'.pp .bn{break-inside:avoid;page-break-inside:avoid;border:.2mm solid #000;margin-top:-.2mm;font-size:9.4pt}'
   +'.pp .bh{display:flex;align-items:center;gap:2mm;border-bottom:.2mm solid #000;font-size:8pt;padding:0 1.5mm 0 0;min-height:5.5mm}'
@@ -53,10 +61,14 @@ function css(o){
   +'@media screen and (max-width:700px){.pp .jk.c2{column-count:1}.pp .bb.side{display:block}.pp .bb.side .ba{border-left:0;border-top:.2mm dashed #000}}';
 }
 function ttl(o,n){return o&&o.title?'<div class="ttl">'+esc(o.title)+'<span>'+n+(o.unit||'')+'　　月　　日　　　／'+n+'</span></div>':''}
+/* 意味の長さ（全角=1、半角=0.55）で字を小さくする */
+function wd(s){var n=0; s=String(s||''); for(var i=0;i<s.length;i++) n+=s.charCodeAt(i)<256?0.6:1; return n>25?' s3':n>21?' s2':n>18.5?' s1':''}
 function juku(items,o){
-  var h=ttl(o,items.length)+'<div class="jk c'+(o.cols==='1'?'1':'2')+(o.mark?' mk':'')+'">';
+  var open='<div class="jk c'+(o.cols==='1'?'1':'2')+(o.mark?' mk':'')+(o.fit?' fit':'')+'">';
+  var h=ttl(o,items.length)+open;
   items.forEach(function(e,i){
-    h+='<div class="jr" data-no="'+e.no+'"><div class="mkc"></div><div class="no">'+(i+1)+'</div><div class="q">'+(o.blank==='q'?'':esc(e.q))+(o.ex&&e.ex?'<small>'+esc(e.ex)+'</small>':'')+'</div><div class="a rs">'+(o.blank==='a'?'':esc(e.a))+(o.ex&&e.exj&&o.blank!=='a'?'<small>'+esc(e.exj)+'</small>':'')+'</div></div>';
+    if(o.fit&&i&&i%100===0) h+='</div>'+open;
+    h+='<div class="jr" data-no="'+e.no+'"><div class="mkc"></div><div class="no">'+(i+1)+'</div><div class="q">'+(o.blank==='q'?'':esc(e.q))+(o.ex&&e.ex?'<small>'+esc(e.ex)+'</small>':'')+'</div><div class="a rs'+(o.fit?wd(e.a):'')+'">'+(o.blank==='a'?'':esc(e.a))+(o.ex&&e.exj&&o.blank!=='a'?'<small>'+esc(e.exj)+'</small>':'')+'</div></div>';
   });
   return h+'</div>';
 }
@@ -87,5 +99,5 @@ function bun(items,o){
   }
   return h;
 }
-window.SHEET={SHEETS:SHEETS,css:css,esc:esc,html:function(kind,items,o){o=o||{}; return '<div class="pp">'+(kind==='b'?bun(items,o):juku(items,o))+'</div>'}};
+window.SHEET={SHEETS:SHEETS,css:css,esc:esc,html:function(kind,items,o){o=o||{}; o.fit=(kind==='w'&&o.cols!=='1'&&!o.ex); return '<div class="pp">'+(kind==='b'?bun(items,o):juku(items,o))+'</div>'}};
 })();
