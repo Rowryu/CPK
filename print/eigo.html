@@ -17,7 +17,7 @@ html,body{margin:0;background:#fff;color:#000}
 </head><body>
 <div id="bar"><button type="button" id="go">印刷する</button><span id="msg">読み込み中…</span><span>プリンタの設定：A4・カラー・普通紙。倍率は100%。</span></div>
 <div id="out"></div>
-<script src="eigo-sheet.js"></script>
+<script src="eigo-sheet.js?v=3"></script>
 <script>
 /* アプリ「超かぐや英熟語・英文」の印刷専用ページ。このページ自体は中身を持たない。
    プリントの中身はリンクの # より後ろ（d=z.<圧縮してbase64url> または d=u.<base64url>）に入っていて、サーバーには送られない。
@@ -32,7 +32,7 @@ async function payload(){
 payload().then(function(p){
   var msg=document.getElementById('msg');
   if(!p||!p.items||!p.items.length){msg.textContent='プリントの中身がありません。アプリの「Chromeで印刷」から開いてください。'; return}
-  var k=p.k==='b'?'b':'j', o=p.o||{};
+  var k=p.k==='b'?'b':p.k==='w'?'w':'j', o=p.o||{};
   document.getElementById('ppcss').textContent=SHEET.css(o);
   document.getElementById('out').innerHTML=SHEET.html(k,p.items,o);
   msg.textContent=p.items.length+(o.unit||'')+'。';
