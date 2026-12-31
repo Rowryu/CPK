@@ -17,7 +17,7 @@ function css(o){
   +'.pp .rs{color:'+c+'}'
   +'.pp .nk{padding-top:.2mm}'
   +'.pp .nk.mk{--mk:6.5mm}'
-  +'.pp .jr{display:grid;grid-template-columns:var(--mk,0) 8mm 43mm minmax(0,1fr);break-inside:avoid;page-break-inside:avoid;border:.2mm solid #000;margin-top:-.2mm;font-size:8.4pt;min-height:7mm}'
+  +'.pp .jr{display:grid;grid-template-columns:var(--mk,0) 8mm 41mm 15mm minmax(0,1fr);break-inside:avoid;page-break-inside:avoid;border:.2mm solid #000;margin-top:-.2mm;font-size:8.4pt;min-height:7mm}'
   +'.pp .jr>div{padding:.7mm 1.3mm;border-left:.2mm solid #000;overflow-wrap:anywhere;display:flex;align-items:center}'
   +'.pp .jr>div:first-child{border-left:0}'
   +'.pp .nk:not(.mk) .jr>.mkc{display:none}'
@@ -26,31 +26,33 @@ function css(o){
   +'.pp .jr .no{justify-content:flex-end;font-size:7.4pt}'
   +'.pp .jr .q{font-weight:700;font-size:9.6pt;flex-direction:column;align-items:flex-start;justify-content:center;line-height:1.25}'
   +'.pp .jr .q small{display:block;font-size:6pt;font-weight:400;line-height:1.3}'
+  +'.pp .jr .yb{padding:.3mm .6mm;align-items:flex-end;justify-content:flex-end;font-size:6pt;color:#000}'
   +'.pp .jr .a{display:block;line-height:1.42}'
   +'.pp .jr .a b{font-weight:700;margin-right:1.2mm}'
   /* 用語だけ（答えはうしろ／なし）：3列 */
   +'.pp .nk.c3{column-count:3;column-gap:4mm}'
-  +'.pp .nk.c3 .jr{grid-template-columns:var(--mk,0) 8mm minmax(0,1fr);min-height:8.2mm}'
+  +'.pp .nk.c3 .jr{grid-template-columns:var(--mk,0) 7mm minmax(0,1fr) 13mm;min-height:8.2mm}'
   +'.pp .brk{break-before:page;page-break-before:always;height:3mm}'
   +'@media print{.pp .brk{height:0}}'
   +'.pp .nk.an .jr{font-size:7.8pt;min-height:5.5mm;grid-template-columns:8mm 36mm minmax(0,1fr)}'
   +'.pp .nk.an .jr .q{font-size:8.4pt}'
-  +'@media screen and (max-width:700px){.pp .nk.c3{column-count:1}.pp .jr{grid-template-columns:var(--mk,0) 7mm 30% minmax(0,1fr)}}';
+  +'@media screen and (max-width:700px){.pp .nk.c3{column-count:1}.pp .jr{grid-template-columns:var(--mk,0) 7mm 28% 13mm minmax(0,1fr)}}';
 }
 function ttl(o,n,tail){
   return '<div class="ttl"><div>'+esc(o.title||'日本史 逆一問一答')+(tail||'')+(o.id?'<span class="pid">'+esc(o.id)+'</span>':'')+'</div><span>'+n+'語　　月　　日　　　／'+n+'</span></div>';
 }
+var YB='<div class="yb">年</div>';
 function term(e){return '<div class="q">'+esc(e.t)+(e.r?'<small>'+esc(e.r)+'</small>':'')+'</div>'}
 function expl(e,red){return '<div class="a'+(red?' rs':'')+'">'+(e.yl?'<b>'+esc(e.yl)+'</b>':'')+esc(e.x)+'</div>'}
 function html(items,o){
   o=o||{}; var lay=o.lay||'side', n=items.length, h='<div class="pp">'+ttl(o,n);
   if(lay==='side'){
     h+='<div class="nk'+(o.mark?' mk':'')+'">';
-    items.forEach(function(e,i){h+='<div class="jr" data-no="'+esc(e.k)+'"><div class="mkc"></div><div class="no">'+(i+1)+'</div>'+term(e)+expl(e,true)+'</div>'});
+    items.forEach(function(e,i){h+='<div class="jr" data-no="'+esc(e.k)+'"><div class="mkc"></div><div class="no">'+(i+1)+'</div>'+term(e)+YB+expl(e,true)+'</div>'});
     h+='</div>';
   } else {
     h+='<div class="nk c3'+(o.mark?' mk':'')+'">';
-    items.forEach(function(e,i){h+='<div class="jr" data-no="'+esc(e.k)+'"><div class="mkc"></div><div class="no">'+(i+1)+'</div>'+term(e)+'</div>'});
+    items.forEach(function(e,i){h+='<div class="jr" data-no="'+esc(e.k)+'"><div class="mkc"></div><div class="no">'+(i+1)+'</div>'+term(e)+YB+'</div>'});
     h+='</div>';
     if(lay==='sep'){
       h+='<div class="brk"></div>'+ttl(o,n,'　答え')+'<div class="nk an">';
