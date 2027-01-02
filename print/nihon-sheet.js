@@ -32,6 +32,8 @@ function css(o){
   /* 用語だけ（答えはうしろ／なし）：3列 */
   +'.pp .nk.c3{column-count:3;column-gap:4mm}'
   +'.pp .nk.c3 .jr{grid-template-columns:var(--mk,0) 7mm minmax(0,1fr) 13mm;min-height:8.2mm}'
+  +'.pp .nk.wt .jr{min-height:15mm}'
+  +'.pp .nk.wt .jr .wl{background:repeating-linear-gradient(to bottom,transparent 0,transparent 6.6mm,#bbb 6.6mm,#bbb 6.8mm,transparent 6.8mm,transparent 7.2mm);background-position:0 .4mm}'
   +'.pp .brk{break-before:page;page-break-before:always;height:3mm}'
   +'@media print{.pp .brk{height:0}}'
   +'.pp .nk.an .jr{font-size:7.8pt;min-height:5.5mm;grid-template-columns:8mm 36mm minmax(0,1fr)}'
@@ -54,6 +56,12 @@ function qonly(items,o){
   items.forEach(function(e,i){h+='<div class="jr" data-no="'+esc(e.k)+'"><div class="mkc"></div><div class="no">'+(i+1)+'</div>'+term(e)+YB+'</div>'});
   return h+'</div>';
 }
+/* テスト用：用語を見て、年と説明を自分で書く */
+function wtest(items,o){
+  var h=ttl(o,items.length)+'<div class="nk wt'+(o.mark?' mk':'')+'">';
+  items.forEach(function(e,i){h+='<div class="jr" data-no="'+esc(e.k)+'"><div class="mkc"></div><div class="no">'+(i+1)+'</div>'+term(e)+YB+'<div class="a wl"></div></div>'});
+  return h+'</div>';
+}
 function answers(items,o){
   var h=ttl(o,items.length,'　答え')+'<div class="nk an">';
   items.forEach(function(e,i){h+='<div class="jr"><div class="no">'+(i+1)+'</div>'+term(e)+expl(e,false)+'</div>'});
@@ -69,7 +77,7 @@ function html(items,o){
   if(t&&t.order&&t.order.length&&items.length){
     var ti=t.order.map(function(i){return items[i]}).filter(Boolean), o2={}, k; for(k in o) o2[k]=o[k];
     o2.id=t.id; o2.title=(o.title||'日本史 逆一問一答')+'　テスト';
-    h+=BRK+qonly(ti,o2)+BRK+answers(ti,o2);
+    h+=BRK+wtest(ti,o2)+BRK+answers(ti,o2);
   }
   return h+'</div>';
 }
