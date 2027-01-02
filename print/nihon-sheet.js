@@ -20,7 +20,7 @@ function css(o){
   +'.pp .jr{display:grid;grid-template-columns:var(--mk,0) 8mm 41mm 15mm minmax(0,1fr);break-inside:avoid;page-break-inside:avoid;border:.2mm solid #000;margin-top:-.2mm;font-size:8.4pt;min-height:7mm}'
   +'.pp .jr>div{padding:.7mm 1.3mm;border-left:.2mm solid #000;overflow-wrap:anywhere;display:flex;align-items:center}'
   +'.pp .jr>div:first-child{border-left:0}'
-  +'.pp .nk:not(.mk) .jr>.mkc{display:none}'
+  +'.pp .nk:not(.mk) .jr>.mkc{padding:0;border:0;overflow:hidden}'
   +'.pp .nk:not(.mk) .jr>.no{border-left:0}'
   +'.pp .jr .mkc{padding:0;justify-content:center;font-size:10pt}'
   +'.pp .jr .no{justify-content:flex-end;font-size:7.4pt}'
@@ -44,21 +44,32 @@ function ttl(o,n,tail){
 var YB='<div class="yb">年</div>';
 function term(e){return '<div class="q">'+esc(e.t)+(e.r?'<small>'+esc(e.r)+'</small>':'')+'</div>'}
 function expl(e,red){return '<div class="a'+(red?' rs':'')+'">'+(e.yl?'<b>'+esc(e.yl)+'</b>':'')+esc(e.x)+'</div>'}
+function side(items,o){
+  var h=ttl(o,items.length)+'<div class="nk'+(o.mark?' mk':'')+'">';
+  items.forEach(function(e,i){h+='<div class="jr" data-no="'+esc(e.k)+'"><div class="mkc"></div><div class="no">'+(i+1)+'</div>'+term(e)+YB+expl(e,true)+'</div>'});
+  return h+'</div>';
+}
+function qonly(items,o){
+  var h=ttl(o,items.length)+'<div class="nk c3'+(o.mark?' mk':'')+'">';
+  items.forEach(function(e,i){h+='<div class="jr" data-no="'+esc(e.k)+'"><div class="mkc"></div><div class="no">'+(i+1)+'</div>'+term(e)+YB+'</div>'});
+  return h+'</div>';
+}
+function answers(items,o){
+  var h=ttl(o,items.length,'　答え')+'<div class="nk an">';
+  items.forEach(function(e,i){h+='<div class="jr"><div class="no">'+(i+1)+'</div>'+term(e)+expl(e,false)+'</div>'});
+  return h+'</div>';
+}
+var BRK='<div class="brk"></div>';
+/* o.test={id:テスト用の記号, order:[並べかえた順の添字]} があれば、うしろに「テスト用（シャッフル・用語だけ）」と「答え合わせ用」をつける */
 function html(items,o){
-  o=o||{}; var lay=o.lay||'side', n=items.length, h='<div class="pp">'+ttl(o,n);
-  if(lay==='side'){
-    h+='<div class="nk'+(o.mark?' mk':'')+'">';
-    items.forEach(function(e,i){h+='<div class="jr" data-no="'+esc(e.k)+'"><div class="mkc"></div><div class="no">'+(i+1)+'</div>'+term(e)+YB+expl(e,true)+'</div>'});
-    h+='</div>';
-  } else {
-    h+='<div class="nk c3'+(o.mark?' mk':'')+'">';
-    items.forEach(function(e,i){h+='<div class="jr" data-no="'+esc(e.k)+'"><div class="mkc"></div><div class="no">'+(i+1)+'</div>'+term(e)+YB+'</div>'});
-    h+='</div>';
-    if(lay==='sep'){
-      h+='<div class="brk"></div>'+ttl(o,n,'　答え')+'<div class="nk an">';
-      items.forEach(function(e,i){h+='<div class="jr"><div class="no">'+(i+1)+'</div>'+term(e)+expl(e,false)+'</div>'});
-      h+='</div>';
-    }
+  o=o||{}; var lay=o.lay||'side', h='<div class="pp">';
+  if(lay==='side') h+=side(items,o);
+  else{h+=qonly(items,o); if(lay==='sep') h+=BRK+answers(items,o)}
+  var t=o.test;
+  if(t&&t.order&&t.order.length===items.length&&items.length){
+    var ti=t.order.map(function(i){return items[i]}).filter(Boolean), o2={}, k; for(k in o) o2[k]=o[k];
+    o2.id=t.id; o2.title=(o.title||'日本史 逆一問一答')+'　テスト';
+    h+=BRK+qonly(ti,o2)+BRK+answers(ti,o2);
   }
   return h+'</div>';
 }

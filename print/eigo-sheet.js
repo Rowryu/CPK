@@ -24,7 +24,7 @@ function css(o){
   +'.pp .jk.mk{--mk:6.5mm}'
   +'.pp .jr>div{padding:.6mm 1.2mm;border-left:.2mm solid #000;overflow-wrap:anywhere;display:flex;align-items:center}'
   +'.pp .jr>div:first-child{border-left:0}'
-  +'.pp .jk:not(.mk) .jr>.mkc{display:none}'
+  +'.pp .jk:not(.mk) .jr>.mkc{padding:0;border:0;overflow:hidden}'
   +'.pp .jk:not(.mk) .jr>.no{border-left:0}'
   +'.pp .jr .mkc{padding:0;justify-content:center;font-size:9pt}'
   +'.pp .jr .no{justify-content:flex-end;font-size:7.4pt;color:#000}'
@@ -68,7 +68,7 @@ function juku(items,o){
   var h=ttl(o,items.length)+open;
   items.forEach(function(e,i){
     if(o.fit&&i&&i%100===0) h+='</div>'+open;
-    h+='<div class="jr" data-no="'+e.no+'"><div class="mkc"></div><div class="no">'+(i+1)+'</div><div class="q">'+(o.blank==='q'?'':esc(e.q))+(o.ex&&e.ex?'<small>'+esc(e.ex)+'</small>':'')+'</div><div class="a rs'+(o.fit?wd(e.a):'')+'">'+(o.blank==='a'?'':esc(e.a))+(o.ex&&e.exj&&o.blank!=='a'?'<small>'+esc(e.exj)+'</small>':'')+'</div></div>';
+    h+='<div class="jr" data-no="'+e.no+'"><div class="mkc"></div><div class="no">'+(i+1)+'</div><div class="q">'+(o.blank==='q'?'':esc(e.q))+(o.ex&&e.ex?'<small>'+esc(e.ex)+'</small>':'')+'</div><div class="a'+(o.black?'':' rs')+(o.fit?wd(e.a):'')+'">'+(o.blank==='a'?'':esc(e.a))+(o.ex&&e.exj&&o.blank!=='a'?'<small>'+esc(e.exj)+'</small>':'')+'</div></div>';
   });
   return h+'</div>';
 }
@@ -99,5 +99,18 @@ function bun(items,o){
   }
   return h;
 }
-window.SHEET={SHEETS:SHEETS,css:css,esc:esc,html:function(kind,items,o){o=o||{}; o.fit=(kind==='w'&&o.cols!=='1'&&!o.ex); return '<div class="pp">'+(kind==='b'?bun(items,o):juku(items,o))+'</div>'}};
+function cp(o,x){var r={},k; for(k in o) r[k]=o[k]; for(k in x) r[k]=x[k]; return r}
+/* o.test=[並べかえた順の添字] があれば、うしろに「テスト用（シャッフル・答えは空欄）」と「答え合わせ用」をつける */
+function whole(kind,items,o){
+  o=o||{}; o.fit=(kind==='w'&&o.cols!=='1'&&!o.ex);
+  var h=(kind==='b'?bun(items,o):juku(items,o)), t=o.test;
+  if(t&&t.length===items.length&&items.length){
+    var ti=t.map(function(i){return items[i]}).filter(Boolean), tt=(o.title||'')+'　テスト';
+    h+='<div class="brk"></div>';
+    if(kind==='b') h+=bun(ti,cp(o,{lay:'sep',blank:'none',title:tt}));
+    else h+=juku(ti,cp(o,{blank:o.blank==='q'?'q':'a',title:tt}))+'<div class="brk"></div>'+juku(ti,cp(o,{blank:'none',black:true,mark:false,title:tt+'　答え'}));
+  }
+  return '<div class="pp">'+h+'</div>';
+}
+window.SHEET={SHEETS:SHEETS,css:css,esc:esc,html:whole};
 })();
