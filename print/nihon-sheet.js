@@ -66,7 +66,7 @@ function html(items,o){
   if(lay==='side') h+=side(items,o);
   else{h+=qonly(items,o); if(lay==='sep') h+=BRK+answers(items,o)}
   var t=o.test;
-  if(t&&t.order&&t.order.length===items.length&&items.length){
+  if(t&&t.order&&t.order.length&&items.length){
     var ti=t.order.map(function(i){return items[i]}).filter(Boolean), o2={}, k; for(k in o) o2[k]=o[k];
     o2.id=t.id; o2.title=(o.title||'日本史 逆一問一答')+'　テスト';
     h+=BRK+qonly(ti,o2)+BRK+answers(ti,o2);

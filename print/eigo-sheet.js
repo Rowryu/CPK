@@ -104,7 +104,7 @@ function cp(o,x){var r={},k; for(k in o) r[k]=o[k]; for(k in x) r[k]=x[k]; retur
 function whole(kind,items,o){
   o=o||{}; o.fit=(kind==='w'&&o.cols!=='1'&&!o.ex);
   var h=(kind==='b'?bun(items,o):juku(items,o)), t=o.test;
-  if(t&&t.length===items.length&&items.length){
+  if(t&&t.length&&items.length){
     var ti=t.map(function(i){return items[i]}).filter(Boolean), tt=(o.title||'')+'　テスト';
     h+='<div class="brk"></div>';
     if(kind==='b') h+=bun(ti,cp(o,{lay:'sep',blank:'none',title:tt}));
